@@ -1,0 +1,1 @@
+{"name":"wicklow-v34","private":true,"scripts":{"start":"node server.cjs"},"dependencies":{"qrcode":"1.5.4"}}

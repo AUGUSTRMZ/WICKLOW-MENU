@@ -1,0 +1,16 @@
+# Pedidos desde la mesa
+
+Ejecuta `npm ci` y `npm start` desde la raíz. El [menú público](http://127.0.0.1:8093/) permite consultar la carta. El [panel de personal](http://127.0.0.1:8093/personal.html) usa la clave de `.wicklow-mesas/personal.key` o la indicada en `WICKLOW_STAFF_KEY`.
+
+En **QR de mesas**, abre un enlace para probar una mesa o usa **Imprimir QR**. La prueba incluye las mesas 12 a 17. En **Mesas**, pulsa **Abrir mesa** para iniciar una visita. Cada celular que escanee el QR puede abrir **Habla con Boni**, anotar productos y enviar su propia comanda. **Cocina** y **Runner** agrupan los folios por mesa. Cuando pulsas **Cerrar mesa**, la carta sigue disponible y se bloquean los envíos nuevos. El personal aún puede terminar las comandas recibidas. El mismo QR sirve para la siguiente visita.
+
+En la conversación, pulsa **Ver en la carta** para que Boni señale la ficha de la sugerencia. Puedes anotarla desde ahí y confirmar en **Mi pedido**. Boni brinda cuando el servidor confirma la recepción y muestra el folio y el total de la comanda.
+
+## Configuración del local
+
+- `WICKLOW_PUBLIC_URL` indica el destino de los QR impresos. Para pruebas desde celulares puede apuntar a la IP privada de la computadora cuando `WICKLOW_BIND` permite conexiones desde la red local. Para los QR definitivos usa la URL pública HTTPS de la carta.
+- `WICKLOW_TABLES` recibe los números de mesa separados por comas.
+- `WICKLOW_DATA` indica la carpeta persistente para la clave de firmado y las comandas. Mantén esa carpeta en el mismo servidor al actualizar la aplicación.
+- `PORT` y `WICKLOW_BIND` indican el puerto y la interfaz del servidor.
+
+La prueba registra comandas en un archivo local y usa una clave común para el panel de personal. Para el servicio público se requiere configurar el dominio, el almacenamiento persistente y el listado real de mesas. Un QR fijo identifica la mesa. Cualquiera con una copia del enlace puede usarlo, así que la prueba no verifica presencia física en el local.

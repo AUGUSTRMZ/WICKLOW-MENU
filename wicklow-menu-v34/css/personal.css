@@ -1,0 +1,11 @@
+*{box-sizing:border-box}body{margin:0;background:#10271e;color:#fbefda;font:16px/1.45 system-ui,sans-serif}
+main{width:min(1040px,92%);margin:38px auto}a{color:#fbdb93}h1{font:700 clamp(42px,7vw,68px)/1 Georgia;margin:12px 0 26px}
+button,input{font:inherit;padding:9px 14px;min-height:44px;border-radius:10px;border:1px solid #92936b}
+button{background:#f5ce80;color:#173123;cursor:pointer;font-weight:700}button[aria-pressed=false]{background:#214233;color:white}
+nav{display:flex;gap:8px;flex-wrap:wrap} [hidden]{display:none!important}
+#result{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}
+.mesa-grupo{display:grid;align-content:start;gap:10px}
+.mesa-grupo h2{margin:0}
+.mesa-grupo h3{margin:0;font-size:17px}
+article{padding:17px;background:#1c3b2b;border-radius:14px;border:1px solid #7d895e}article h2{margin:0;font:700 28px Georgia}article li{margin:4px 0}article img{width:min(100%,230px);background:white;border-radius:8px;display:block;margin:14px auto}
+@media print{body{background:white;color:black}nav,form,#staffStatus,.no-print{display:none!important}a{color:black}article{background:white;break-inside:avoid;text-align:center;border:1px solid black}}

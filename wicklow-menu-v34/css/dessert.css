@@ -1,0 +1,31 @@
+.dish.cake-particles.active .particle {
+  animation-name: cakeIngredient;
+}
+@keyframes cakeIngredient {
+  0% {
+    transform: translate(-50%,-50%) scale(.25) rotate(0deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  33%,70% {
+    transform: translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1) rotate(var(--rot));
+    opacity: 1;
+  }
+  90% {
+    transform: translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(.93) rotate(calc(var(--rot) + 8deg));
+    opacity: .85;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(.78) rotate(calc(var(--rot) + 12deg));
+    opacity: 0;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .dish.cake-particles.active .particle {
+    animation: none;
+    opacity: 1;
+    transform: translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--rot));
+  }
+}

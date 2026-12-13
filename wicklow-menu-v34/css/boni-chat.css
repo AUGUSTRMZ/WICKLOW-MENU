@@ -1,0 +1,136 @@
+.boni-dish-note {
+  display:flex; align-items:center; gap:10px; margin-top:15px; max-width:310px;
+  padding:7px 13px 7px 5px; border:1px solid #bd9d6159; border-radius:17px;
+  background:#173328; color:#fff0d4; text-align:left;
+}
+.boni-dish-note img {display:block; width:51px; height:70px; object-fit:contain; flex:none}
+.boni-dish-note p {margin:0 0 2px; font:700 16px/1.2 Georgia,serif}
+.boni-dish-note button {
+  padding:5px 0; min-height:36px; background:none; border:0; color:#ffdb89; text-align:left;
+  font:750 13px/1.2 Arial,sans-serif;
+}
+.boni-dish-note button:hover {text-decoration:underline}
+#boniDock {
+  position:fixed; z-index:15; left:50%; transform:translateX(-50%); bottom:max(12px,env(safe-area-inset-bottom));
+  display:flex; align-items:center; gap:5px; width:max-content; max-width:calc(100% - 24px);
+  padding:4px; border:1px solid #bc9c53; border-radius:33px; background:#153526; box-shadow:0 5px 24px #071610ab;
+}
+#boniDock[data-table]::before {
+  content:attr(data-table); position:absolute; right:14px; bottom:calc(100% + 4px);
+  background:#153526; padding:2px 7px; border:1px solid #bc9c5380; border-radius:12px;
+  color:#ffdb89; font:700 11px/1.4 Arial,sans-serif;
+}
+#boniDock button {min-height:44px; border:0; border-radius:25px; font:750 14px/1 Arial,sans-serif; white-space:nowrap}
+#boniChatOpen {display:flex; position:relative; align-items:center; padding:0 16px 0 45px; color:#ffdc92; background:transparent}
+#boniChatOpen img {position:absolute; left:-1px; bottom:0; width:45px; height:66px; object-fit:contain; pointer-events:none}
+#boniBookOpen {display:flex; align-items:center; gap:8px; padding:0 15px; color:#162e22; background:#f6d38a}
+#boniBookCount {display:grid; place-items:center; border-radius:50%; min-width:22px; height:22px; background:#203a2a; color:#f8dfa6}
+#boniChat {
+  color:#f5eddb; background:#112c20; border:1px solid #7d8558; padding:14px 16px;
+  width:min(510px,100%); max-width:100%; max-height:100dvh; margin:auto 0 0 auto;
+  border-radius:20px 20px 0 0; box-shadow:-12px 0 70px #0008; overflow:auto;
+}
+#boniChat[open] {display:flex; flex-direction:column; gap:9px; height:min(740px,100dvh)}
+#boniChat::backdrop {background:#06170d9c}
+#boniChat header {display:flex; align-items:center; justify-content:space-between}
+#boniChat .boni-heading {display:flex; align-items:center; gap:10px}
+.boni-heading img {width:45px;height:57px;object-fit:contain}
+#boniChat h2 {font:700 30px/1 Georgia,serif;margin:0 0 5px}
+#boniMesa,#boniChat small {color:#ffcf78;font-size:12px}
+#boniChat button {
+  min-height:44px; border:1px solid #9a9c6e; border-radius:14px; background:#1f4030;
+  color:#fff1cc; padding:6px 10px; font-size:13px; font-weight:bold;
+}
+#boniChat button:hover {border-color:#ffdb89}
+#boniChat button[aria-pressed=true], #boniChat form button, #boniChat #mesaEnviar {background:#f6cd7a; color:#112c20}
+#boniChat button[disabled] {opacity:.65; cursor:default}
+#boniChat .boni-close {width:44px;font-size:23px}
+.boni-tabs {display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#boniChat [hidden] {display:none}
+#boniConversation,#boniOrder {display:flex;flex:1;flex-direction:column;gap:8px;min-height:0}
+#boniOrder {overflow:auto;padding-bottom:4px}
+#boniChat .boni-quick,.boni-modes>div,.boni-followup {display:flex; gap:6px; flex-wrap:wrap}
+#boniChat .boni-log {overflow:auto; flex:1; min-height:76px; overscroll-behavior:contain}
+#boniChat article {background:#1b3b2b; padding:9px 10px; border-radius:13px; margin:6px 0}
+#boniChat .boni-answer {display:grid;grid-template-columns:37px minmax(0,1fr);gap:8px;align-items:start}
+.boni-answer>img {width:37px;height:50px;object-fit:contain}
+#boniChat .boni-answer.boni-performance {grid-template-columns:clamp(57px,17vw,84px) minmax(0,1fr)}
+.boni-gesture {display:block;position:relative;overflow:hidden;aspect-ratio:11/15;width:100%;align-self:center}
+.boni-gesture>img {display:block;width:100%;height:100%;object-fit:contain}
+.boni-gesture[data-gesto]>img:not(.boni-sprite) {opacity:0}
+.boni-gesture>.boni-sprite {position:absolute;inset:0 auto 0 0;height:100%;max-width:none;object-fit:fill}
+#boniChat article p {margin:0;line-height:1.4;overflow-wrap:anywhere;font-size:14px}
+#boniChat article button {margin-top:6px;text-align:left}
+#boniChat .boni-user {background:#3b5333; margin-left:10%}
+.boni-product {
+  margin-top:9px;padding:8px;display:flex;gap:9px;align-items:center;
+  background:#142c20;border-radius:12px;border:1px solid #afae7070;
+}
+.boni-product>img {width:54px;height:78px;object-fit:contain;flex:none}
+.boni-product strong {font:700 19px/1.15 Georgia,serif}
+#boniChat .boni-product p {color:#ffda88;font-size:13px}
+#boniChat .boni-quiz-feedback:not(:empty) {margin-top:9px;color:#ffdb89}
+#boniChat form {display:flex;gap:6px}
+#boniChat input {flex:1; min-width:0; border-radius:12px; background:#0a2117; border:1px solid #94a37e; color:white; padding:8px; font:inherit}
+.boni-modes {font-size:12px;color:#dbba75}
+.boni-modes>div {padding-top:5px;align-items:center}
+.boni-modes summary {width:max-content;cursor:pointer}
+.boni-paper {background:#f5e9cc;color:#172f22;border-radius:14px;padding:15px}
+.boni-paper h3 {font:700 27px/1 Georgia,serif;margin:0 0 9px}
+.boni-paper .boni-total {margin:0;font-weight:bold;color:#142c1f}
+.boni-receipt {display:flex;align-items:center;gap:10px;padding:6px 9px;background:#1e3d2e;border-radius:13px}
+.boni-receipt .boni-gesture {width:clamp(58px,20vw,94px);flex:none;overflow:visible}
+.boni-receipt .boni-gesture[data-gesto] {overflow:hidden}
+.boni-receipt p {margin:0;color:#f8ead0;font-size:14px}
+#boniChat .boni-table {display:flex;justify-content:flex-end;gap:8px}
+#boniChat .boni-book {list-style:none;padding:0;margin:0 0 8px}
+#boniChat .boni-book li {display:flex;gap:7px;align-items:center;justify-content:space-between;border-bottom:1px solid #818b5e66;padding:5px 0;font-size:13px}
+.boni-book li span {flex:1}
+body:has(#boniChat[open]) {overflow:hidden}
+.app .foot {padding-bottom:84px}
+@media(max-width:650px) {
+  .boni-dish-note{margin-inline:auto}
+  #boniChat {padding:11px 12px}
+  #boniChat[open] {height:min(740px,100dvh);gap:7px}
+}
+@media(max-width:420px),(max-height:640px) {
+  #boniChat .boni-quick {display:grid;grid-template-columns:1fr 1fr}
+  #boniChat .boni-quick button {min-width:0}
+}
+@media(max-height:540px) {
+  #boniChat .boni-quick {display:flex;flex-wrap:nowrap;overflow:auto}
+  #boniChat .boni-quick button {flex:none}
+}
+@media(max-width:350px) {
+  #boniDock button {font-size:12px}
+  #boniChatOpen {padding-right:8px}
+  #boniBookOpen {padding-inline:11px}
+}
+.boni-product-actions {display:flex;flex-wrap:wrap;gap:0 6px}
+#boniTraveller {
+  position:fixed;z-index:16;width:min(clamp(103px,24vw,169px),33vh);aspect-ratio:3/4;
+  pointer-events:none;isolation:isolate;filter:drop-shadow(0 5px 7px #081a12b8);
+}
+#boniTraveller img {position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#boniTraveller .boni-point-pose,#boniTraveller[data-arrived][data-point-ready] .boni-travel-pose {opacity:0}
+#boniTraveller[data-arrived][data-point-ready] .boni-point-pose {opacity:1}
+#boniTraveller.boni-flip img {transform:scaleX(-1)}
+#boniTraveller.boni-offscreen {visibility:hidden}
+.dish .plate.boni-found,.w-bottle.boni-found {filter:drop-shadow(0 0 14px #f1c471b8)}
+.beer-card.boni-found,.beer-tarro.boni-found {outline:2px solid #f1c471;outline-offset:3px}
+#boniGuide {
+  position:fixed;z-index:17;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 69px);
+  transform:translateX(-50%);width:min(390px,calc(100% - 25px));
+  background:#142e22;border:1px solid #b5975c;color:#fff1d2;border-radius:16px;padding:9px 11px;
+  box-shadow:0 9px 32px #071410c9;
+}
+#boniGuide .boni-guide-title,#boniGuide .boni-guide-actions {display:flex;align-items:center;justify-content:space-between;gap:8px}
+#boniGuide .boni-guide-title span,#boniGuide .boni-guide-title strong {display:block}
+#boniGuide .boni-guide-title span {font:700 11px/1.2 Arial,sans-serif;color:#f6d289}
+#boniGuide .boni-guide-title strong {font:700 19px/1.14 Georgia,serif;margin-top:3px}
+#boniGuide .boni-guide-actions {justify-content:flex-end;margin-top:5px}
+#boniGuide button {min-height:44px;padding:4px 10px;border-radius:13px;border:1px solid #758264;background:#214435;color:#fff1d2;font:700 13px Arial,sans-serif}
+#boniGuide button[data-guide-close] {width:39px;flex:none;font-size:20px}
+#boniGuide button[data-guide-add] {background:#f6d38a;color:#152d22;border-color:transparent}
+#boniGuide button:disabled {opacity:.65}
+#boniGuide[hidden],#boniTraveller[hidden] {display:none}

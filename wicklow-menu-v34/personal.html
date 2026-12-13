@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comandas · Wicklow</title><link rel="stylesheet" href="css/personal.css"></head>
+<body><main>
+<header><a href="/">Wicklow Irish Pub</a><h1>Comandas</h1></header>
+<form id="access"><label>Clave de personal <input name="clave" type="password" required></label><button>Entrar</button></form>
+<nav id="roles" hidden aria-label="Vistas de personal">
+<button data-view="cocina" aria-pressed="true">Cocina</button><button data-view="runner">Runner</button><button data-view="mesas">Mesas</button><button data-view="qr">QR de mesas</button>
+<button id="logout">Salir</button></nav>
+<p id="staffStatus" role="status"></p>
+<section id="result" aria-label="Panel"></section>
+</main><script defer src="js/personal.js"></script></body></html>
