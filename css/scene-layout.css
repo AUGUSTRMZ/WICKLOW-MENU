@@ -73,3 +73,10 @@
  .beer-card .carta-anotar{padding-inline:4px}
  .beer-card h3{font-size:12px;overflow-wrap:anywhere}
 }
+.app.whisky-mode{background:#13150e url('../assets/images/brand/whisky-texture.svg') center/cover no-repeat}
+#whiskyGallery{background:transparent;overflow:visible}
+#whiskyGallery .cellar-bg{display:none}
+#whiskyGallery::after{mask-image:linear-gradient(transparent,#000 16%)}
+#beerGallery #beerStage,.beer-pages{overflow:visible;perspective:none}
+#beerNav{z-index:5}
+#whiskyGallery .w-fixed-spot{top:-62px;mask-image:linear-gradient(transparent,#000 20%)}

@@ -12,6 +12,20 @@ const beerData = [
         "1 L",
         165
       ]
+    ],
+    "aromas": [
+      {
+        "name": "Lúpulo",
+        "src": "assets/images/beer/ingredients/lupulo.webp"
+      },
+      {
+        "name": "Cebada",
+        "src": "assets/images/beer/ingredients/cebada.webp"
+      },
+      {
+        "name": "Malta dorada",
+        "src": "assets/images/beer/ingredients/malta-dorada.webp"
+      }
     ]
   },
   {
@@ -27,6 +41,20 @@ const beerData = [
         "1 L",
         165
       ]
+    ],
+    "aromas": [
+      {
+        "name": "Malta tostada",
+        "src": "assets/images/beer/ingredients/malta-tostada.webp"
+      },
+      {
+        "name": "Caramelo",
+        "src": "assets/images/beer/ingredients/caramelo.webp"
+      },
+      {
+        "name": "Cebada",
+        "src": "assets/images/beer/ingredients/cebada.webp"
+      }
     ]
   },
   {
@@ -42,6 +70,20 @@ const beerData = [
         "1 L",
         159
       ]
+    ],
+    "aromas": [
+      {
+        "name": "Hielo",
+        "src": "assets/images/beer/ingredients/hielo.webp"
+      },
+      {
+        "name": "Lúpulo",
+        "src": "assets/images/beer/ingredients/lupulo.webp"
+      },
+      {
+        "name": "Malta dorada",
+        "src": "assets/images/beer/ingredients/malta-dorada.webp"
+      }
     ]
   },
   {
@@ -57,6 +99,20 @@ const beerData = [
         "1 L",
         159
       ]
+    ],
+    "aromas": [
+      {
+        "name": "Malta tostada",
+        "src": "assets/images/beer/ingredients/malta-tostada.webp"
+      },
+      {
+        "name": "Caramelo",
+        "src": "assets/images/beer/ingredients/caramelo.webp"
+      },
+      {
+        "name": "Lúpulo",
+        "src": "assets/images/beer/ingredients/lupulo.webp"
+      }
     ]
   },
   {
@@ -72,6 +128,20 @@ const beerData = [
         "1 L",
         175
       ]
+    ],
+    "aromas": [
+      {
+        "name": "Lúpulo",
+        "src": "assets/images/beer/ingredients/lupulo.webp"
+      },
+      {
+        "name": "Cebada",
+        "src": "assets/images/beer/ingredients/cebada.webp"
+      },
+      {
+        "name": "Manzana verde",
+        "src": "assets/images/beer/ingredients/manzana-verde.webp"
+      }
     ]
   },
   {
@@ -83,6 +153,20 @@ const beerData = [
         "355 ml",
         80
       ]
+    ],
+    "aromas": [
+      {
+        "name": "Hielo",
+        "src": "assets/images/beer/ingredients/hielo.webp"
+      },
+      {
+        "name": "Malta dorada",
+        "src": "assets/images/beer/ingredients/malta-dorada.webp"
+      },
+      {
+        "name": "Cebada",
+        "src": "assets/images/beer/ingredients/cebada.webp"
+      }
     ]
   },
   {
@@ -94,6 +178,20 @@ const beerData = [
         "355 ml",
         80
       ]
+    ],
+    "aromas": [
+      {
+        "name": "Lúpulo",
+        "src": "assets/images/beer/ingredients/lupulo.webp"
+      },
+      {
+        "name": "Cebada",
+        "src": "assets/images/beer/ingredients/cebada.webp"
+      },
+      {
+        "name": "Malta dorada",
+        "src": "assets/images/beer/ingredients/malta-dorada.webp"
+      }
     ]
   },
   {
@@ -105,6 +203,20 @@ const beerData = [
         "355 ml",
         80
       ]
+    ],
+    "aromas": [
+      {
+        "name": "Caramelo",
+        "src": "assets/images/beer/ingredients/caramelo.webp"
+      },
+      {
+        "name": "Malta tostada",
+        "src": "assets/images/beer/ingredients/malta-tostada.webp"
+      },
+      {
+        "name": "Cebada",
+        "src": "assets/images/beer/ingredients/cebada.webp"
+      }
     ]
   },
   {
@@ -116,6 +228,20 @@ const beerData = [
         "355 ml",
         100
       ]
+    ],
+    "aromas": [
+      {
+        "name": "Trigo",
+        "src": "assets/images/beer/ingredients/trigo.webp"
+      },
+      {
+        "name": "Plátano",
+        "src": "assets/images/beer/ingredients/platano.webp"
+      },
+      {
+        "name": "Clavo",
+        "src": "assets/images/beer/ingredients/clavo.webp"
+      }
     ]
   },
   {
@@ -127,6 +253,20 @@ const beerData = [
         "355 ml",
         69
       ]
+    ],
+    "aromas": [
+      {
+        "name": "Cebada",
+        "src": "assets/images/beer/ingredients/cebada.webp"
+      },
+      {
+        "name": "Lúpulo",
+        "src": "assets/images/beer/ingredients/lupulo.webp"
+      },
+      {
+        "name": "Malta dorada",
+        "src": "assets/images/beer/ingredients/malta-dorada.webp"
+      }
     ]
   },
   {
@@ -138,6 +278,20 @@ const beerData = [
         "325 ml",
         59
       ]
+    ],
+    "aromas": [
+      {
+        "name": "Cebada",
+        "src": "assets/images/beer/ingredients/cebada.webp"
+      },
+      {
+        "name": "Malta dorada",
+        "src": "assets/images/beer/ingredients/malta-dorada.webp"
+      },
+      {
+        "name": "Lúpulo",
+        "src": "assets/images/beer/ingredients/lupulo.webp"
+      }
     ]
   },
   {
@@ -149,6 +303,20 @@ const beerData = [
         "355 ml",
         79
       ]
+    ],
+    "aromas": [
+      {
+        "name": "Lúpulo",
+        "src": "assets/images/beer/ingredients/lupulo.webp"
+      },
+      {
+        "name": "Manzana verde",
+        "src": "assets/images/beer/ingredients/manzana-verde.webp"
+      },
+      {
+        "name": "Hielo",
+        "src": "assets/images/beer/ingredients/hielo.webp"
+      }
     ]
   },
   {
@@ -160,6 +328,20 @@ const beerData = [
         "330 ml",
         84
       ]
+    ],
+    "aromas": [
+      {
+        "name": "Hielo",
+        "src": "assets/images/beer/ingredients/hielo.webp"
+      },
+      {
+        "name": "Cebada",
+        "src": "assets/images/beer/ingredients/cebada.webp"
+      },
+      {
+        "name": "Limón",
+        "src": "assets/images/beer/ingredients/limon.webp"
+      }
     ]
   },
   {
@@ -171,6 +353,20 @@ const beerData = [
         "1 L",
         180
       ]
+    ],
+    "aromas": [
+      {
+        "name": "Malta dorada",
+        "src": "assets/images/beer/ingredients/malta-dorada.webp"
+      },
+      {
+        "name": "Cebada",
+        "src": "assets/images/beer/ingredients/cebada.webp"
+      },
+      {
+        "name": "Hielo",
+        "src": "assets/images/beer/ingredients/hielo.webp"
+      }
     ]
   },
   {
@@ -182,6 +378,20 @@ const beerData = [
         "750 ml",
         850
       ]
+    ],
+    "aromas": [
+      {
+        "name": "Naranja",
+        "src": "assets/images/beer/ingredients/naranja.webp"
+      },
+      {
+        "name": "Clavo",
+        "src": "assets/images/beer/ingredients/clavo.webp"
+      },
+      {
+        "name": "Malta dorada",
+        "src": "assets/images/beer/ingredients/malta-dorada.webp"
+      }
     ]
   },
   {
@@ -193,6 +403,20 @@ const beerData = [
         "750 ml",
         850
       ]
+    ],
+    "aromas": [
+      {
+        "name": "Caramelo",
+        "src": "assets/images/beer/ingredients/caramelo.webp"
+      },
+      {
+        "name": "Chocolate oscuro",
+        "src": "assets/images/beer/ingredients/chocolate-oscuro.webp"
+      },
+      {
+        "name": "Malta tostada",
+        "src": "assets/images/beer/ingredients/malta-tostada.webp"
+      }
     ]
   },
   {
@@ -205,7 +429,25 @@ const beerData = [
         135
       ]
     ],
-    "ibu": 60
+    "ibu": 60,
+    "aromas": [
+      {
+        "name": "Café",
+        "src": "assets/images/beer/ingredients/cafe.webp"
+      },
+      {
+        "name": "Chocolate oscuro",
+        "src": "assets/images/beer/ingredients/chocolate-oscuro.webp"
+      },
+      {
+        "name": "Malta negra",
+        "src": "assets/images/beer/ingredients/malta-negra.webp"
+      },
+      {
+        "name": "Vainilla",
+        "src": "assets/images/beer/ingredients/vainilla.webp"
+      }
+    ]
   },
   {
     "name": "Paulaner Weissbier",
@@ -216,6 +458,20 @@ const beerData = [
         "500 ml",
         370
       ]
+    ],
+    "aromas": [
+      {
+        "name": "Trigo",
+        "src": "assets/images/beer/ingredients/trigo.webp"
+      },
+      {
+        "name": "Plátano",
+        "src": "assets/images/beer/ingredients/platano.webp"
+      },
+      {
+        "name": "Clavo",
+        "src": "assets/images/beer/ingredients/clavo.webp"
+      }
     ]
   },
   {
@@ -227,6 +483,20 @@ const beerData = [
         "500 ml",
         370
       ]
+    ],
+    "aromas": [
+      {
+        "name": "Trigo",
+        "src": "assets/images/beer/ingredients/trigo.webp"
+      },
+      {
+        "name": "Caramelo",
+        "src": "assets/images/beer/ingredients/caramelo.webp"
+      },
+      {
+        "name": "Malta tostada",
+        "src": "assets/images/beer/ingredients/malta-tostada.webp"
+      }
     ]
   },
   {
@@ -238,6 +508,20 @@ const beerData = [
         "330 ml",
         350
       ]
+    ],
+    "aromas": [
+      {
+        "name": "Cáscara de naranja",
+        "src": "assets/images/beer/ingredients/cascara-naranja.webp"
+      },
+      {
+        "name": "Manzana verde",
+        "src": "assets/images/beer/ingredients/manzana-verde.webp"
+      },
+      {
+        "name": "Lúpulo",
+        "src": "assets/images/beer/ingredients/lupulo.webp"
+      }
     ]
   },
   {
@@ -249,6 +533,20 @@ const beerData = [
         "330 ml",
         340
       ]
+    ],
+    "aromas": [
+      {
+        "name": "Frambuesa",
+        "src": "assets/images/beer/ingredients/frambuesa.webp"
+      },
+      {
+        "name": "Cereza",
+        "src": "assets/images/beer/ingredients/cereza.webp"
+      },
+      {
+        "name": "Zarzamora",
+        "src": "assets/images/beer/ingredients/zarzamora.webp"
+      }
     ]
   },
   {
@@ -260,6 +558,20 @@ const beerData = [
         "440 ml",
         299
       ]
+    ],
+    "aromas": [
+      {
+        "name": "Café",
+        "src": "assets/images/beer/ingredients/cafe.webp"
+      },
+      {
+        "name": "Malta negra",
+        "src": "assets/images/beer/ingredients/malta-negra.webp"
+      },
+      {
+        "name": "Chocolate oscuro",
+        "src": "assets/images/beer/ingredients/chocolate-oscuro.webp"
+      }
     ]
   }
 ];

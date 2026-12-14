@@ -1,0 +1,126 @@
+.brew-page{position:absolute;inset:0}
+.brew-page[hidden],#beerBrands [hidden],.brew-page .beer-card-visual:before,.brew-page .beer-card-visual:after{display:none}
+.brew-page .beer-card{display:grid;height:100%;grid-template-columns:42% 58%;grid-template-rows:1fr auto auto 1fr;justify-items:start;text-align:left;padding:0 0 0 2%}
+.beer-info{grid-area:2/1;min-width:0}
+.brew-page .beer-card h3{font:900 clamp(48px,min(6.3vw,9svh),106px)/.96 Georgia,serif;letter-spacing:-.055em;min-height:0;margin:20px 0 16px;color:#fff5dd}
+.brew-page .beer-card-meta{font-size:14px;min-height:0;color:#ffda8a;margin:0;letter-spacing:.03em}
+.brew-notes{margin:22px 0;color:#e4ddc6;font-size:clamp(14px,1.25vw,19px);line-height:1.45;text-wrap:balance}
+.brew-notes:before{content:'Perfil visual';display:block;color:#d3bc8a;text-transform:uppercase;font:bold 10px Arial;letter-spacing:.19em;margin-bottom:6px}
+.brew-page .portion-choices{justify-content:start}
+.brew-page .beer-card .carta-anotar{grid-area:3/1;padding:10px 32px;margin-top:14px}
+.brew-page .beer-card-visual{grid-area:1/2/5/3;height:100%;width:100%;container-type:size;display:grid;place-items:center}
+.brew-orbit{position:relative;width:min(100cqw,100cqh);aspect-ratio:1;pointer-events:none}
+.brew-page .beer-card img{padding:0;inset:auto;max-width:none;animation:none;filter:drop-shadow(0 8px 9px #0005)}
+.brew-page .beer-card .brew-bottle{width:50%;height:88%;top:6%;left:25%;object-position:center;transform:rotate(25deg);z-index:2;animation:brewBob 5s ease-in-out infinite}
+.brew-bit{display:block;position:absolute;translate:-50% -50%;aspect-ratio:1;animation:brewPop .85s var(--lag) cubic-bezier(.16,.82,.23,1.15) backwards}
+.brew-page .beer-card .brew-fruit{inset:0;width:100%;height:100%;object-position:center;animation:brewDrift 4.5s ease-in-out infinite alternate;animation-delay:calc(-6 * var(--lag))}
+@keyframes brewPop{from{transform:translate(var(--rx),var(--ry)) scale(.1) rotate(-90deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes brewBob{50%{transform:translateY(-1.6%) rotate(25deg)}}
+@keyframes brewDrift{from{transform:translate(-4%,6%) rotate(var(--tilt))}to{transform:translate(6%,-10%) rotate(calc(var(--tilt) + 23deg))}}
+@media(max-width:760px){
+ #beerGallery #beerProducts{padding-top:0;display:block;flex:none}
+ #beerGallery #beerStage{height:clamp(437px,calc(100svh - 307px),720px)}
+ #beerNav{position:absolute;top:0;right:0;height:calc(100% - 191px);width:40px;gap:7px}
+ #beerBrands{gap:6px}
+ .brew-page .beer-card{display:flex;align-items:center;text-align:center;padding:0 0 6px}
+ .brew-page .beer-card-visual{width:calc(100% - 44px);margin-right:22px}
+ .beer-info{width:100%}
+ .beer-info .eyebrow{display:none}
+ .brew-page .beer-card h3{font-size:clamp(27px,8vw,44px);margin:4px 0 6px}
+ .brew-page .beer-card-meta{font-size:11px}
+ .brew-notes{margin:7px 0 10px;font-size:12px}
+ .brew-notes:before{display:inline;content:'Perfil visual · ';font-size:9px;letter-spacing:.06em}
+ .brew-page .beer-card .portion-choices{margin:auto;flex-direction:row;max-width:none;min-height:0;justify-content:center;gap:8px}
+ .brew-page .beer-card .portion{width:auto;min-width:96px;padding:9px 12px;gap:9px}
+ .brew-page .beer-card .carta-anotar{margin-top:8px;min-height:39px}
+}
+@media(prefers-reduced-motion:reduce){.brew-page *, .brew-page .beer-card img{animation:none!important}}
+@media(max-width:760px) and (max-height:760px){
+ #beerGallery #beerStage{height:clamp(325px,calc(100svh - 301px),460px)}
+ #beerNav{height:calc(100% - 143px);gap:4px}
+ #beerBrands{gap:3px}
+ .brew-page .beer-card h3{font-size:clamp(21px,6.4vw,30px);margin:2px 0 4px}
+ .brew-notes{font-size:11px;margin:4px 0 6px}
+ .brew-page .beer-card .carta-anotar{margin-top:5px;min-height:34px}
+ .brew-page .beer-card .portion{padding:7px 10px}
+}
+.brew-fizz{position:absolute;inset:0;container-type:inline-size;pointer-events:none}
+.brew-fizz i,.brew-fizz i::before,.brew-fizz i::after{
+  position:absolute;display:block;animation-duration:var(--period);animation-delay:var(--phase);
+  animation-iteration-count:infinite;animation-timing-function:linear;
+}
+.brew-fizz i{
+  width:clamp(3px,var(--diameter),19px);aspect-ratio:1;animation-name:fizzRise;
+}
+.brew-fizz i::before{
+  content:"";inset:0;border-radius:50%;border:1px solid #ffe7a6b8;
+  background:radial-gradient(circle at 28% 23%,#fffce5 0 7%,transparent 17%),
+             radial-gradient(circle at 45% 40%,transparent 36%,#ffd56c3d 65%,#ffeda988);
+  box-shadow:0 0 5px #fcc3554a;animation-name:fizzFilm;
+}
+.brew-fizz i::after{
+  content:"";width:20%;height:20%;top:40%;left:40%;font-size:clamp(3px,var(--diameter),19px);
+  border-radius:50%;background:transparent;opacity:0;animation-name:fizzDrops;
+  box-shadow:-.85em -.36em #ffe6a3,.14em -1em #fffbd8,.73em -.55em #fff1a8,
+             .94em .34em #ffe1a3,-.55em .78em #fff5d8,-.18em -.62em #ffd15e;
+}
+@keyframes fizzRise{
+  0%{transform:translate(0,0);opacity:0}
+  12%{opacity:.8}
+  36%{transform:translate(var(--sway),calc(var(--rise)*.33))}
+  64%{transform:translate(calc(var(--sway)*-.5),calc(var(--rise)*.69))}
+  83%{transform:translate(0,var(--rise));opacity:1}
+  100%{transform:translate(0,calc(var(--rise) - 2cqi));opacity:0}
+}
+@keyframes fizzFilm{
+  0%{transform:scale(.3)}
+  70%{transform:scale(.95)}
+  80%{transform:scale(1.15,.92);opacity:1}
+  83%{transform:scale(1.42);opacity:.85}
+  85%,100%{transform:scale(1.85);opacity:0}
+}
+@keyframes fizzDrops{
+  0%,81%{transform:rotate(var(--spin)) scale(.3);opacity:0}
+  84%{transform:rotate(var(--spin)) scale(.85);opacity:1}
+  95%,100%{transform:translateY(.28em) rotate(var(--spin)) scale(1.85);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.brew-fizz{display:none}}
+.brew-page:not(.is-center){pointer-events:none}
+.brew-page:not(.is-center) :is(.beer-info,.carta-anotar){visibility:hidden}
+.brew-page:not(.is-center) .brew-bit{display:none}
+.brew-page .beer-card-visual{transform-origin:center}
+.brew-page .brew-orbit{width:min(91cqw,99cqh);translate:6% 0}
+.brew-page.is-center .beer-info{animation:brewCopy .38s ease-out}
+@keyframes brewCopy{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@media(max-width:760px){
+ .brew-page .brew-orbit{width:min(88cqw,96cqh);translate:8% 0}
+ .brew-page .beer-card-visual{margin-right:26px}
+}
+@media(prefers-reduced-motion:reduce){.brew-page.is-center .beer-info{animation:none}}
+
+/* Mismo fondo de Échale al buche, fijo mientras gira la ruleta. */
+#beerStage .beer-triple-glow {
+  inset: 0 -2% 0 42%;
+  isolation: isolate;
+  container-type: size;
+  background: radial-gradient(ellipse at 52% 49%, #b5bb5742, transparent 57%);
+}
+#beerStage .orbit {
+  border-color: #e0c38a59;
+
+
+}
+#beerStage .orbit::after {border-color:#e0c38a29}
+@media(max-width:760px) {
+  #beerStage .beer-triple-glow {inset:0 12px 183px 0}
+}
+@media(max-width:760px) and (max-height:760px) {
+  #beerStage .beer-triple-glow {bottom:148px}
+}
+#beerStage .orbit {
+  width:min(86cqw, 103cqh);
+  height:min(103cqw, 94cqh);
+  left:50%;
+  top:50%;
+  translate:-50% -50%;
+}

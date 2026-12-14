@@ -30,7 +30,7 @@ js/
   data/               Catálogos y rutas de imágenes
   food-carousel.js    Ruleta vertical de alimentos
   whisky-carousel.js  Carrusel horizontal de whisky
-  beer-carousel.js    Ruleta vertical por grupos de tres y tarros
+  beer-carousel.js    Ruleta vertical por botella y tarros
   navigation.js       Categorías, filtros y navegación
   main.js             Inicialización e iconos
   mesas.js            Libreta y envío desde una mesa

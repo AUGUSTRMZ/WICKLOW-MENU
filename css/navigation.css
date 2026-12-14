@@ -460,3 +460,19 @@
     transition: none;
   }
 }
+/* Las categorías comparten el fondo de la escena. */
+#categoryStrip{
+ background:transparent;border:0;box-shadow:none;border-radius:0;
+ gap:7px;padding:4px 2px;min-height:0;
+}
+#categoryStrip .cat-tab{
+ border:1px solid #e5d5ac55;background:#10271e55;color:#eee6d5;
+ min-height:38px;font-weight:700;
+}
+#categoryStrip .cat-tab.active{background:#f3c769;border-color:#f3c769;color:#16291b;box-shadow:none}
+#categoryStrip .cat-tab:hover{border-color:#f3c769}
+#categoryStrip .nav-icon{width:17px;height:17px}
+@media(max-width:760px){
+ #categoryStrip .cat-tab{flex-direction:row;padding:8px 12px;min-height:36px;font-size:11px}
+ #categoryStrip{margin:9px auto 2px;gap:6px}
+}

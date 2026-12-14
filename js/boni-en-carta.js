@@ -67,10 +67,10 @@
       beerSetFilter('cervezas');
       const index=beerData.findIndex(row=>row.name===item.name);
       if (index<0||!(await settle(()=>beerBusy,token)))return null;
-      const group=Math.floor(index/3);
+      const group=index;
       beerChoose(group);
       if (!(await settle(()=>beerBusy,token)))return null;
-      const card=beerGroups[group]?.querySelectorAll('.beer-card')[index%3];
+      const card=beerGroups[group]?.querySelector('.beer-card');
       if (!card)return null;
       choosePortion(card,item);
       return {target:card,anchor:card};
