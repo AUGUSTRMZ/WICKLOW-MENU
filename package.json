@@ -1,10 +1,12 @@
 {
-  "name": "wicklow-backstage-bonifacio",
-  "version": "2.0.0",
+  "name": "wicklow-v34",
   "private": true,
-  "description": "Menu de Wicklow Backstage con ocho categorias y Bonifacio",
   "scripts": {
+    "start": "node server.cjs",
     "build": "node build.cjs",
-    "test": "node validate.cjs"
+    "test": "node --test test.cjs"
+  },
+  "dependencies": {
+    "qrcode": "1.5.4"
   }
 }

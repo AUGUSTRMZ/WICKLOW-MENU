@@ -1,20 +1,140 @@
-<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#12251a"><meta name="description" content="Buena bebida, buena comida, mejores historias. Explora la carta de Wicklow Irish Pub con Bonifacio.">
-<title>Wicklow Irish Pub — Come. Bebe. Repite.</title>
-<link rel="stylesheet" href="concepts.css"><link rel="preload" as="image" href="assets/bonifacio-brindis.webp">
-<script defer src="catalog.js"></script><script defer src="concepts.js"></script>
+<!DOCTYPE html><html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102a1f"><title>Wicklow Irish Pub | Menú</title>
+  <link rel="stylesheet" href="css/base-food.css">
+  <link rel="stylesheet" href="css/whisky.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/dessert.css">
+  <link rel="stylesheet" href="css/beer.css">
+  <link rel="stylesheet" href="css/scene-layout.css">
+  <link rel="stylesheet" href="css/bonifacio.css?v=rotulo">
+  <link rel="stylesheet" href="css/boni-chat.css?v=llegada-caldero">
 </head>
-<body>
-<a class="skip" href="#main">Saltar al contenido</a>
-<header class="header">
-<a class="brand brand-image" href="#" data-home aria-label="Wicklow Irish Pub, inicio"><img src="assets/wicklow-logo-white-horizontal.png" width="2048" height="695" alt="Wicklow Irish Pub"></a>
-<p class="header-note">IRISH SOUL.<br>WICKED SPIRIT.</p>
-<div class="header-actions"><a class="menu-cta" href="#carta" data-home>LA CARTA <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-</header>
-<div id="app-view"></div>
-<footer class="footer"><div><p class="eyebrow">BUENA BEBIDA, BUENA COMIDA, MEJORES HISTORIAS.</p><strong>Nos vemos<br>en la <em>penúltima.</em></strong></div><div class="footer-right"><a href="#" data-home>VOLVER AL INICIO ↗</a><p>WICKLOW IRISH PUB<br>PRECIOS EN MXN<br>SI BEBES, NO MANEJES.</p></div><div class="footer-base"><span>COME. BEBE. REPITE.</span><span>EL FINAL LO PONES TÚ. ✳</span></div></footer>
-<noscript><p class="no-script">Activa JavaScript para consultar la carta interactiva de Wicklow.</p></noscript>
-</body></html>
+
+<body><div class="app">
+<header class="header original-topbar"><a class="brand brand-image" href="#comida" id="brandHome" aria-label="Wicklow Irish Pub, inicio"><img src="assets/images/brand/wicklow-logo.webp" width="2048" height="695" alt="Wicklow Irish Pub"></a><p class="header-note">IRISH SOUL.<br>WICKED SPIRIT.</p><div class="header-actions"><button id="boniReplay" aria-label="Escuchar el saludo de Bonifacio" title="Escuchar a Bonifacio"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4 5 9H2v6h3l6 5Z"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14"/></svg><span>Oír a Boni</span></button><a class="menu-cta" href="#carta" id="openMenu">LA CARTA <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></header>
+<nav class="category-strip" id="categoryStrip" tabindex="-1" aria-label="Secciones del menú"></nav><div class="category-menu" id="categoryMenu" hidden><div class="menu-heading"><span>¿QUÉ SE TE ANTOJA?</span><button id="closeMenu" aria-label="Cerrar menú">×</button></div><nav id="menuChoices" aria-label="Todas las secciones"></nav></div>
+<main class="main" id="foodMain"><div class="section-line scene-filters"><div hidden><span class="section-kicker" id="sectionKicker">COMIDA</span><h2 id="sectionTitle">Échale al buche</h2></div><nav id="foodFilters" class="food-filters" aria-label="Tipos de comida"></nav></div>
+<section class="copy" aria-live="polite" aria-atomic="true"><div class="eyebrow" id="category"></div><h1 class="headline" id="name"></h1><p class="desc" id="description"></p><div class="food-price" id="foodPrice"></div><div id="portionChoices" class="portion-choices" hidden aria-label="Tamaño de porción"></div><div class="counter"><span id="count">01 / 10</span><span class="progress"><i id="bar"></i></span></div></section>
+
+<section class="stage" id="stage" aria-label="Ruleta vertical de platillos"><div class="orbit"></div><div class="wheel" id="wheel" aria-hidden="true"></div><nav class="controls" aria-label="Cambiar platillo"><button class="arrow" id="prev" aria-label="Platillo anterior"><svg viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></svg></button><div class="dots" id="dots"></div><button class="arrow" id="next" aria-label="Siguiente platillo"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button></nav><div class="hint">↕ &nbsp; Desliza para explorar</div></section>
+</main>
+
+<template id="boniDishNote">
+  <aside class="boni-dish-note" aria-label="Recomendaciones de Bonifacio">
+    <img src="assets/boni/rotulo-inicio.png" alt="" width="62" height="82">
+    <div><p>¿Con qué lo acompañamos?</p><button type="button" data-boni-dish>Pedir recomendación <span aria-hidden="true">↗</span></button></div>
+  </aside>
+</template>
+
+<section class="whisky-gallery" id="whiskyGallery" hidden aria-label="Oro líquido, sala de exhibición de whisky"><div class="cellar-bg" aria-hidden="true"></div><div class="w-copy"><div class="w-kicker">The Liquid Gold Room</div><h1 class="w-heading">Oro<span>líquido</span></h1><div class="w-divider"></div><p class="w-description">Una selección de whiskies icónicos, con carácter, historia y matices irrepetibles.</p><div class="w-detail" aria-live="polite"><div class="w-meta" id="wMeta"></div><h2 class="w-title" id="wTitle"></h2><div class="w-price"><span id="wPrice"></span><small>MXN</small></div><div class="w-notes" id="wNotes"></div><div class="w-caption">Representación visual de notas aromáticas.</div></div></div><div class="w-room" id="wRoom"><div class="w-fixed-spot" aria-hidden="true"></div><div class="w-exhibits" id="wExhibits"></div><div class="w-nav"><button class="w-arrow" id="wPrev" aria-label="Whisky anterior">‹</button><button class="w-arrow" id="wNext" aria-label="Siguiente whisky">›</button></div></div></section>
+
+<section id="beerGallery" hidden aria-label="Cheve"><nav class="beer-filters scene-filters" aria-label="Tipos de cerveza"><button class="filter active" id="beerFilterCervezas" aria-pressed="true">Cervezas</button><button class="filter" id="beerFilterTarros" aria-pressed="false">Tarros</button></nav><div id="beerProducts" class="beer-products beer-triple"><div id="beerStage" class="beer-stage" aria-label="Ruleta vertical de cervezas" tabindex="0"><div class="beer-triple-glow" aria-hidden="true"></div><div id="beerPages" class="beer-pages"></div></div><nav id="beerNav" class="beer-nav" aria-label="Navegación de cervezas"><button class="w-arrow" id="beerPrev" aria-label="Grupo anterior">↑</button><div id="beerBrands" class="beer-brands"></div><button class="w-arrow" id="beerNext" aria-label="Grupo siguiente">↓</button><span id="beerCount" class="beer-count" aria-live="polite"></span></nav></div><div id="beerTarros" class="beer-tarros" hidden></div></section>
+
+<section class="empty-section" id="emptySection" hidden><div class="empty-orbit" aria-hidden="true">☘</div><div><div class="section-kicker">WICKLOW IRISH PUB</div><h2 id="emptyTitle"></h2><p>Esta ruleta está en preparación.</p><button class="menu-pill" id="backFood">Volver a la comida ↗</button></div></section>
+
+<footer class="foot"><span>WICKLOW · IRISH PUB</span><span class="phrase">Good food. Good craic.</span></footer>
+</div>
+
+  <script defer src="js/data/sections.js"></script>
+  <script defer src="js/data/food.js"></script>
+  <script defer src="js/data/whisky.js"></script>
+  <script defer src="js/data/beer.js"></script>
+  <script defer src="js/food-carousel.js"></script>
+  <script defer src="js/navigation.js"></script>
+  <script defer src="js/whisky-carousel.js"></script>
+  <script defer src="js/beer-carousel.js"></script>
+  <script defer src="js/main.js"></script>
+  <dialog id="boniWelcome" aria-labelledby="boniTitle" aria-describedby="boniCopy">
+    <div class="boni-scene">
+      <div class="boni-actor" aria-hidden="true">
+        <video id="boniClip" playsinline preload="auto" disablepictureinpicture poster="assets/boni/rotulo-inicio.png"></video>
+        <canvas id="boniCanvas" width="648" height="864" hidden></canvas>
+      </div>
+      <div class="boni-words">
+        <div class="boni-kicker">Wicklow Irish Pub</div>
+        <h2 id="boniTitle">¡Qué gusto verte!</h2>
+        <p id="boniCopy">Yo soy Bonifacio.<br>¿Qué se te antoja?</p>
+        <div class="boni-controls">
+          <button id="boniSound"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4 5 9H2v6h3l6 5Z"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14"/></svg><span>Escuchar</span></button>
+          <button id="boniGo" autofocus>Ver la carta <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <script defer src="js/bonifacio.js?v=labios"></script>
+  <nav id="boniDock" aria-label="Bonifacio y pedido">
+    <button id="boniChatOpen" type="button" aria-haspopup="dialog"><img src="assets/boni/rotulo-inicio.png" alt=""><span>Habla con Boni</span></button>
+    <button id="boniBookOpen" type="button" aria-haspopup="dialog">
+      <span class="boni-gold-meter" data-level="0" aria-hidden="true"><span class="boni-gold-pot"></span><span class="boni-gold-coin"></span></span>
+      Mi pedido <span id="boniBookCount" aria-hidden="true">0</span>
+    </button>
+    <p id="cartaPedidoEstado" role="status" aria-atomic="true"></p>
+  </nav>
+  <div id="boniTraveller" aria-hidden="true" hidden>
+    <img class="boni-travel-pose" src="assets/boni/rotulo-inicio.png" alt="">
+    <img class="boni-point-pose" alt="">
+    <span class="boni-gesture boni-note-pose" hidden><img src="assets/boni/rotulo-libreta-abierta.png" alt="" loading="lazy"></span>
+  </div>
+  <aside id="boniGuide" aria-label="Producto señalado por Bonifacio" hidden>
+    <div class="boni-guide-title"><div><span>Aquí está</span><strong></strong></div><button type="button" data-guide-close aria-label="Cerrar recomendación">×</button></div>
+    <div class="boni-guide-actions"><button type="button" data-guide-back>Volver con Boni</button><button type="button" data-guide-add>Anotar</button></div>
+  </aside>
+  <dialog id="boniChat" aria-labelledby="boniChatTitle">
+    <header>
+      <div class="boni-heading"><img src="assets/boni/rotulo-libreta-cerrada.png" alt=""><div>
+        <h2 id="boniChatTitle"><span>Habla con Boni</span></h2><span id="boniMesa">Wicklow Irish Pub</span>
+      </div></div>
+      <div class="boni-header-actions">
+        <button id="boniViewToggle" class="boni-text-action" type="button" aria-controls="boniOrder">
+          <span class="boni-gold-meter" data-level="0" aria-hidden="true"><span class="boni-gold-pot"></span><span class="boni-gold-coin"></span></span>
+          <span>Mi pedido</span>
+        </button>
+        <button class="boni-close boni-text-action" type="button" aria-label="Cerrar chat">×</button>
+      </div>
+    </header>
+    <section id="boniConversation" aria-label="Conversación con Bonifacio">
+      <div class="boni-log" role="log" aria-label="Conversación"></div>
+      <div class="boni-note-status" role="status"></div>
+      <div class="boni-composer">
+        <form><input aria-label="Pregunta para Boni" placeholder="¿Qué me recomiendas?" maxlength="260" autocomplete="off"><button>Enviar</button></form>
+        <details class="boni-options">
+          <summary>Opciones</summary>
+          <div class="boni-options-panel">
+            <div class="boni-modes" role="group" aria-label="Modo de conversación">
+              <button type="button" data-mode="ia" aria-pressed="true">Asistente</button>
+              <button type="button" data-mode="carta" aria-pressed="false">Carta guiada</button>
+            </div>
+            <div class="boni-quick" role="group" aria-label="Acciones rápidas">
+              <button type="button" data-query="¿Con qué acompaño mi pedido?">Complemento</button>
+              <button type="button" data-query="Algo para compartir hasta $200">Para compartir</button>
+              <button type="button" data-query="Bebida sin alcohol hasta $55">Sin alcohol</button>
+              <button type="button" id="boniReto">Reto de Wicklow</button>
+              <button type="button" data-query="Reiniciar preferencias">Limpiar filtros</button>
+            </div>
+            <div class="boni-current" hidden></div>
+          </div>
+        </details>
+      </div>
+    </section>
+    <section id="boniOrder" aria-label="Libreta del pedido" hidden>
+      <div class="boni-paper"><h3>Mi libreta</h3><ul class="boni-book"></ul><p class="boni-total">Libreta vacía</p></div>
+      <div class="boni-receipt"><span class="boni-gesture" aria-hidden="true"><img src="assets/boni/rotulo-inicio.png" alt=""></span><p id="mesaEstado" role="status">Para enviar tu pedido, escanea el QR de tu mesa.</p></div>
+      <section id="boniSent" class="boni-paper" aria-labelledby="boniSentTitle" hidden>
+        <h3 id="boniSentTitle">Última comanda</h3>
+        <ul class="boni-book"></ul>
+        <p class="boni-total"></p>
+      </section>
+      <div class="boni-table">
+        <button id="mesaCancelar" type="button" hidden>Seguir revisando</button>
+        <button id="mesaEnviar" type="button" hidden>Enviar comanda</button>
+      </div>
+    </section>
+  </dialog>
+  <script defer src="js/boni-carta.js?v=pedido-carta"></script>
+  <script defer src="js/boni-gestos.js?v=llegada-caldero"></script>
+  <script defer src="js/boni-en-carta.js?v=llegada-caldero"></script>
+  <script defer src="js/boni-chat.js?v=servicio-carta"></script>
+  <script defer src="js/pedido-carta.js?v=servicio-carta"></script>
+  <script defer src="js/mesas.js?v=libreta"></script>
+</body>
+</html>

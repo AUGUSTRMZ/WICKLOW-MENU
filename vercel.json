@@ -1,4 +1,14 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "cleanUrls": true
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist-vercel",
+  "functions": {
+    "api/boni.mjs": {
+      "includeFiles": "js/{data/{food,beer,whisky},boni-carta}.js"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/mesas/:operation", "destination": "/api/wicklow-mesas?operation=:operation" }
+  ]
 }

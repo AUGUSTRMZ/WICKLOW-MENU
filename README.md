@@ -1,76 +1,96 @@
-# Wicklow — Backstage Menu / V2
+# Wicklow Irish Pub — Menú digital
 
-Menú digital de Wicklow Irish Pub, basado en el proyecto recibido y su manual de identidad. Rediseño del 11 de noviembre de 2026.
+Versión base: V34 (12 de diciembre de 2026). La carta se puede consultar como sitio estático. Los pedidos por mesa y el panel de personal usan el servidor de Node.js.
 
-## Abrir y publicar
+## Inicio rápido
 
-- Descomprime el ZIP y abre `index.html` en tu navegador. No requiere instalación para consultar el menú.
-- Para editar el catálogo, cambia `catalog.json` y ejecuta `npm run build`. Se genera `catalog.js` para permitir abrir el menú sin servidor.
-- `npm test` comprueba coherencia de datos, archivos, referencias y equivalencia entre fuente y publicación.
-- Para Render/Vercel: comando de compilación `npm run build`; directorio de publicación `dist`.
-- `backstage.html` conserva un punto de entrada compatible. Las categorías aceptan `#cat=whisky` y enlaces previos `?cat=whisky`.
+Desde esta carpeta, con Node.js 22 o 24 y npm instalados, ejecuta los siguientes comandos.
 
-## Dirección visual
+```sh
+npm ci
+npm test
+npm run build
+npm start
+```
 
-Backstage editorial: verde, negro, papel, cartel de concierto y Bonifacio. Se conservan las ocho ilustraciones de categoría y la ilustración de brindis, sin recortarlas ni redibujarlas. La cabecera utiliza el archivo horizontal blanco y transparente proporcionado por el propietario, sin alteraciones ni recreación tipográfica. Mantiene su relación de aspecto en escritorio y móvil.
+Abre [Cheve](http://127.0.0.1:8093/#cervezas) o [Personal](http://127.0.0.1:8093/personal.html). Para detener el servidor pulsa Ctrl+C. La primera ejecución genera los datos locales de mesas. Consulta [la guía de pedidos](docs/mesas.md).
 
-El verde `#4c8c2b` es una aproximación digital de Pantone 363, no una equivalencia de impresión certificada. Las superficies oscuras, claros y neutros son acompañamientos de interfaz. Arial se conserva para la interfaz. La cabecera usa la fuente Barlow Condensed original por petición explícita del propietario. Las ilustraciones originales mantienen su color.
+## GitHub
 
-## Qué cambió
+Si el repositorio contiene otra carta en la raíz, integra estos archivos dentro de la carpeta existente `wicklow-menu-v34/`. Evita anidar dos carpetas con ese nombre. Usa una rama nueva y revisa el diff antes de fusionar, especialmente si otro integrante hizo cambios desde que se exportó el ZIP. Conserva las claves y los datos locales fuera de Git.
 
-- Portada editorial, sello, textura discreta y composición de Bonifacio en formato de cartel.
-- Titulares con entrada escalonada; transiciones de navegación con View Transitions cuando el navegador las admite; alternativa inmediata cuando no.
-- Aparición de tarjetas al entrar en pantalla, interacciones de puntero suaves y cinta continua. Sin bibliotecas ni servicios externos.
-- Cabecera persistente, menú lateral nativo accesible, navegación con teclado, cierre con Escape y foco de contenido al cambiar de sección.
-- Respeto automático de `prefers-reduced-motion`, sin botón de pausa ni pausa al pasar el cursor. Ninguna animación oculta contenido si falta soporte.
-- Búsqueda en whisky y destilados; filtros por región; orden por precio/nombre; opciones de comida para compartir.
-- “Ando jodido”: presupuesto por producto de $100/$150/$200/$300. No es una promoción ni cambia precios. Los preparados de tarro se muestran como aparecen en el catálogo; no implican cerveza incluida.
-- Presentaciones separadas cuando el texto fuente incluye tamaño y precio explícitos.
+Si creas un repositorio exclusivo para esta versión, coloca el contenido de esta carpeta en la raíz, incluidos `.gitignore` y `.vercelignore`. No hace falta subir dependencias ni la salida de compilación. El menú anterior y su archivo catalog.json son independientes.
 
-## Datos conservados
+## Estructura
 
-Se mantienen los 318 registros originales en ocho categorías. La presentación genera 328 opciones al separar tamaños explícitos, sin inventar productos o precios. Los registros de recomendaciones aparecen también en su sección correspondiente cuando así lo indica el origen. El filtro económico evita duplicados por nombre y precio.
+```text
+index.html
+css/                  Estilos por área; mantener el orden del HTML
+js/
+  data/               Catálogos y rutas de imágenes
+  food-carousel.js    Ruleta vertical de alimentos
+  whisky-carousel.js  Carrusel horizontal de whisky
+  beer-carousel.js    Ruleta vertical por grupos de tres y tarros
+  navigation.js       Categorías, filtros y navegación
+  main.js             Inicialización e iconos
+  mesas.js            Libreta y envío desde una mesa
+  personal.js         Panel de mesas, cocina y runner
+assets/images/
+  brand/              Logotipo y texturas SVG
+  food/               Platos, ingredientes y capas animadas
+  whisky/             Botellas e ingredientes
+  beer/               Envases de cerveza
+docs/                 Estado del catálogo y uso de los pedidos
+personal.html         Entrada al panel de personal
+server.cjs            Servidor local para carta y pedidos
+mesas.cjs             QR, visitas y registro de comandas
+```
 
-El contenido de origen contiene marcas, precios y clasificaciones que no han sido verificados comercialmente. Esta entrega conserva esos datos; no los actualiza con precios de internet. No hay carrito, pedidos, cobros, promociones inventadas ni integración POS.
+Los scripts se cargan con `defer` y comparten el ámbito global, manteniendo el orden de inicialización de la V34. No se requiere servidor para leer los catálogos: son archivos JS locales, no solicitudes fetch. Las imágenes de Cheve están optimizadas en WebP con transparencia. Los nombres de archivos están en minúsculas y sin espacios. Las rutas de imágenes en los catálogos son relativas a `index.html`; las rutas de CSS son relativas al archivo de estilos.
 
-## Referencias consultadas
+## Editar el menú
 
-- Paper Tiger — Awwwards Site of the Day, 17 de enero de 2026. Fuente del estudio: https://www.papertiger.com/blog-posts/paper-tiger-wins-awwwards-site-of-the-day-for-website-redesign ; sitio inspeccionado: https://www.papertiger.com/
-  Aplicación al diseño: escala tipográfica, humor de marca, bloques editoriales y transiciones cuidadas. No se reutilizó su código ni sus assets.
-- Longbow — Awwwards Site of the Day, 12 de julio de 2026, según la reseña fechada https://dokle.design/awards/longbow-awwwards-site-of-the-day ; el estudio confirma el premio en https://main.digitalbutlers.team/awards . También obtuvo CSS Design Awards WOTD el 9 de junio de 2026: https://www.cssdesignawards.com/sites/longbow/49430/ .
-  Aplicación al diseño: jerarquía fuerte, contraste entre titulares y detalle, imágenes protagonistas y movimiento contenido.
+- Alimentos: `js/data/food.js`. Cada platillo tiene `plate`, `particles`, `cloudLayers`, categoría, descripción, precio y opciones cuando corresponde.
+- Whisky: `js/data/whisky.js`. Las posiciones de ingredientes se conservan en `layout`.
+- **Cheve** se edita en `js/data/beer.js`. Cada cerveza incluye `variants` con pares de tamaño y precio en pesos. Los tarros usan `prices` en el orden 325 ml y 1 L. El servidor y el navegador leen la misma carta.
+- Categorías: `js/data/sections.js`.
 
-Las fichas directas de Awwwards no respondieron durante la consulta; se contrastaron los reconocimientos con las fuentes indicadas. Esta entrega no afirma haber ganado premios ni garantiza puntuaciones de jurados o Lighthouse.
+Para publicar solo la carta, conserva sus rutas, estilos, scripts y recursos. Para servir la carta con comandas, ejecuta el servidor desde la raíz y consulta [Pedidos desde la mesa](docs/mesas.md). El catálogo editable sigue en `js/data/`.
 
-## Verificación realizada
+## Configurar el chat de Bonifacio
 
-- Compilación estática y validador de datos/archivos.
-- Ocho categorías en navegador: 5/11/33/169/32/27/22/29 opciones visibles respectivamente.
-- Búsqueda combinada con región, orden ascendente, resultado vacío y restablecimiento.
-- Presupuesto de $150 sin resultados por encima del límite.
-- Navegación atrás, apertura/cierre de menú y Escape.
-- Revisión visual de escritorio y vistas responsivas de 320, 390 y 768 px; corrección de desbordamiento de títulos en pantallas pequeñas.
-- Revisado en Chromium. No se afirma una prueba física en dispositivos iOS/Android ni una auditoría exhaustiva de accesibilidad.
+Con `npm ci` y `npm start`, el chat recomienda productos de la carta sin descargar un modelo. La carta filtra las opciones con el presupuesto, la categoría, las preferencias y los productos de la libreta. El modelo, si está configurado, solo elige una de esas opciones. Recibe las opciones y los nombres de productos relevantes del pedido. El texto libre, la mesa, el token del QR y las claves de personal quedan en Wicklow.
 
-## Archivos principales
+Variables del proceso de Node.js:
 
-`index.html` y `backstage.html`: estructura. `concepts.css`: diseño responsive y movimiento. `concepts.js`: navegación y filtros. `catalog.json`: datos editables. `catalog.js`: copia para navegador. `build.cjs`: publicación. `validate.cjs`: verificación. `assets`: imágenes originales y logotipo extraído del manual.
+| Variable | Valor |
+| --- | --- |
+| `BONI_PROVIDER` | `carta` por defecto, `ollama` para una instancia propia o `openai-compatible` para una API de Chat Completions que admita salida JSON. |
+| `BONI_MODEL` | Nombre exacto del modelo instalado o del modelo publicado por el proveedor. |
+| `BONI_API_URL` | URL completa del endpoint. Ollama usa `http://127.0.0.1:11434/api/chat` por defecto. Para una API compatible indica la ruta completa de Chat Completions. |
+| `BONI_API_KEY` | Clave opcional del proveedor. Configúrala solo en el servidor y usa una URL HTTPS cuando haya clave. |
+| `BONI_TIMEOUT_MS` | Tiempo que espera el chat de 500 a 3000 ms. El valor por defecto es 2500 ms. Si vence o el modelo falla, se usa la primera opción de la carta. |
 
-## Ajuste V2.1
+Para probar con Ollama, elige un modelo que aparezca en `ollama list`. En PowerShell, configura el proceso y arranca el menú:
 
-Logo Backstage original sin bloque blanco. Eliminado el control de pausa y su preferencia guardada. Cinta de doce frases repetidas en dos grupos idénticos, con ancho mínimo de ventana para cerrar el ciclo sin huecos. Sidebar verde con texto blanco, estados de interacción verdes y separadores suaves.
+```powershell
+$env:BONI_PROVIDER = 'ollama'
+$env:BONI_MODEL = 'nombre-exacto-del-modelo'
+npm start
+```
 
-## Nombres de categorías V2.2
+Abre **Habla con Boni** y pide una recomendación con varias opciones posibles. El chat indica **IA local** si Ollama eligió el producto o **Carta** si usó la recomendación directa. `GET /api/boni` muestra el modo configurado. Para decidir qué equipo usar, compara el primer turno y los siguientes con el modelo ya cargado, desde uno y varios celulares. Ollama atiende una consulta a la vez y puede terminar de cargar en segundo plano hasta en 20 segundos. Mientras tanto, Bonifacio responde desde la carta.
 
-Los nombres visibles se actualizan a Las de Boni, Échale al buche, Cheve, Oro líquido, Mezclas del pecado, Al grano, Pa' ir calentando, Sin pecado y Ando jodido. Se conservan las claves y rutas anteriores. Los archivos de catálogo, productos, precios y descripciones permanecen intactos.
+## V34 en Vercel
 
-## Ajuste V2.3
+1. Usa como **Root Directory** la carpeta donde está este package.json. En el repositorio original es `wicklow-menu-v34`. En un repositorio exclusivo con los archivos en la raíz es `./`. Su `vercel.json` ejecuta `npm run build` y publica la carta y el panel desde `dist-vercel`.
+2. Para activar la IA, configura `BONI_PROVIDER=openai-compatible`, `BONI_API_URL`, `BONI_MODEL` y la clave `BONI_API_KEY` en las variables del proyecto. Con [Vercel AI Gateway](https://vercel.com/docs/ai-gateway/sdks-and-apis), la URL de Chat Completions es `https://ai-gateway.vercel.sh/v1/chat/completions`. Elige un modelo con salida JSON. Con `BONI_PROVIDER=carta`, el chat sigue disponible sin credenciales de IA.
+3. Para QR y comandas, ejecuta `npm start` en un servidor Node con HTTPS y conserva `WICKLOW_DATA` en almacenamiento persistente. Configura allí `WICKLOW_PUBLIC_URL` con el dominio del menú V34 y `WICKLOW_BACKEND_URL` con el origen HTTPS que recibe las peticiones del proxy. En Vercel, pon ese mismo origen del backend en `WICKLOW_MESAS_URL`. La función reenvía las operaciones de mesa a ese servidor y conserva la validación del QR y la clave del personal. Reutiliza la carpeta de datos si necesitas conservar la firma de los QR existentes.
 
-Sustituido el wordmark tipográfico por la imagen horizontal blanca adjunta por el propietario. Archivo conservado byte por byte en assets/wicklow-logo-white-horizontal.png. Tamaño responsive con proporciones originales y fondo transparente.
+En local, puedes probar ambas funciones con Vercel CLI. Con el backend Node en el puerto 18093, configura en ese proceso `WICKLOW_PUBLIC_URL=http://127.0.0.1:8312` para generar los QR de prueba. En la terminal de Vercel, configura `WICKLOW_MESAS_URL=http://127.0.0.1:18093` y las variables de Bonifacio. Ejecuta `npm run build` y `npx vercel dev --local --listen 127.0.0.1:8312`. Para escanear desde un celular en la misma red, usa la IP Wi-Fi de la computadora en `WICKLOW_PUBLIC_URL` y haz que Vercel CLI escuche en `0.0.0.0:8312`.
 
-## Ajuste V2.4
+En `/personal.html`, abre la mesa 12 y escanea su QR. En **Habla con Boni**, pide recomendaciones en **Asistente** y observa la etiqueta **IA** o **IA local**. Abre **Opciones** y cambia a **Carta guiada** para escribir una pregunta o usar un atajo y comparar la respuesta **Carta**. Al anotar, Bonifacio escribe junto al producto, se lo lleva y regresa. La moneda cae en el caldero de **Mi pedido** y el oro sube por etapas según las unidades en la libreta. El número junto al caldero indica la cantidad exacta. Puedes confirmar desde **Mi pedido**. Si el proveedor falla, el modo **Asistente** también mostrará **Carta**.
 
-CTA de portada con texto “VER LA CARTA” y flecha SVG descendente, sin emojis. El acceso de cabecera lleva a la sección de categorías, también desde el detalle de productos. Eliminado el menú lateral y sus eventos. Se mantienen las pestañas entre categorías.
+## Verificación
 
-### V2.5 — Un solo acceso a la carta
-Se retira el botón bajo “Poca vergüenza” y sus estilos. Se conserva el botón de la topbar con acceso directo a la carta, sin sidebar. El resto del diseño y el catálogo permanecen intactos.
+`npm test` revisa las presentaciones de Cheve, identificadores, precios e imágenes. Tras ejecutar `npm run build`, comprueba que se generó `dist-vercel/`. Revisa [el estado del catálogo](docs/pendientes.md).

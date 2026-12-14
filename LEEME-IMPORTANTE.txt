@@ -1,7 +1,0 @@
-WICKLOW BACKSTAGE MENU V2
-
-Abre index.html para probar el menú sin instalar nada.
-Lee README.md para cambios, fuentes de diseño y publicación.
-Edita catalog.json y ejecuta npm run build para actualizar el catálogo.
-Ejecuta npm test para validar la entrega.
-El sitio listo para publicar se encuentra en dist/.

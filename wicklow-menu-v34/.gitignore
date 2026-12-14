@@ -1,9 +1,0 @@
-.DS_Store
-Thumbs.db
-.vscode/
-.idea/
-node_modules/
-.wicklow-mesas/
-dist-vercel/
-.vercel/
-.env*
