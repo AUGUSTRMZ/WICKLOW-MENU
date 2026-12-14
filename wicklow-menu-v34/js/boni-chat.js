@@ -6,7 +6,6 @@
   const log=dialog.querySelector('.boni-log');
   const form=dialog.querySelector('form');
   const input=form.querySelector('input');
-  const source=dialog.querySelector('.boni-source');
   const book=dialog.querySelector('.boni-book');
   const opener=document.querySelector('#boniChatOpen');
   const bookOpener=document.querySelector('#boniBookOpen');
@@ -114,6 +113,11 @@
       stage.append(image(portrait));
       wrap.append(stage);
     }else if(!options.user)wrap.append(image(portrait));
+    if(options.source){
+      const marker=node('small',options.source);
+      marker.className='boni-origin';
+      body.append(marker);
+    }
     body.append(node('p',text));
     choices.forEach(item=>body.append(recommendationCard(item)));
     if(options.alternative){
@@ -164,39 +168,39 @@
     say(text,[],{user:true});
     const next=plan(text,state);
     if(next.text){say(next.text,next.choices);return}
+    let chosen=next.choices[0];
+    let channel='Carta';
+    const context={group:next.group,base:next.base,soft:state.soft};
+    const showRecommendation=()=>{
+      say(response(chosen,context),[chosen],{alternative:true,source:channel});
+      state.recent=[...state.recent,chosen.id].slice(-6);
+    };
+    if(!assistant||location.protocol==='file:'||next.choices.length===1){showRecommendation();return}
     pending=true;
     dialog.setAttribute('aria-busy','true');
     const send=form.querySelector('button');
     send.disabled=true;
-    let chosen=next.choices[0];
-    let channel='Carta';
-    const context={group:next.group,base:next.base,soft:state.soft};
     const waiting=say('Déjame ver qué queda bien con tu elección.');
     try{
-      if(assistant&&location.protocol!=='file:'){
-        source.textContent='Buscando en la carta…';
-        const r=await fetch('/api/boni',{
-          method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(3600),
-          body:JSON.stringify({options:next.choices.map(item=>item.id),order:state.lines,focus:next.base})
-        });
-        if(r.ok){
-          const result=await r.json();
-          const suggestion=next.choices.find(item=>item.id===result.id);
-          if(suggestion){
-            chosen=suggestion;
-            if(result.source==='IA local')channel='IA local';
-          }
+      const r=await fetch('/api/boni',{
+        method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(3600),
+        body:JSON.stringify({options:next.choices.map(item=>item.id),order:state.lines,focus:next.base})
+      });
+      if(r.ok){
+        const result=await r.json();
+        const suggestion=next.choices.find(item=>item.id===result.id);
+        if(suggestion){
+          chosen=suggestion;
+          if(result.source==='IA local'||result.source==='IA')channel=result.source;
         }
       }
-    }catch{/* El primer resultado de la carta se conserva si la IA local no responde. */}
+    }catch{/* La recomendación de la carta sigue disponible. */}
     finally{
-      source.textContent=channel;
       waiting.closest('article')?.remove();
-      say(response(chosen,context),[chosen],{alternative:true});
-      state.recent=[...state.recent,chosen.id].slice(-6);
       pending=false;
       send.disabled=false;
       dialog.removeAttribute('aria-busy');
+      showRecommendation();
     }
   }
   for(const control of dialog.querySelectorAll('[data-mode]')){
@@ -205,7 +209,6 @@
       assistant=control.dataset.mode==='ia';
       dialog.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b===control)));
       form.hidden=!assistant;
-      source.textContent=assistant?'Asistente':'Carta guiada';
       state.recent=[];
       say(assistant?'Dime qué se te antoja o qué quieres consultar.':'Elige una opción para empezar.');
     };

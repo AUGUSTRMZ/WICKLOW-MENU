@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="css/beer.css">
   <link rel="stylesheet" href="css/scene-layout.css">
   <link rel="stylesheet" href="css/bonifacio.css?v=rotulo">
-  <link rel="stylesheet" href="css/boni-chat.css?v=en-carta">
+  <link rel="stylesheet" href="css/boni-chat.css?v=chat-vercel">
 </head>
 
 <body><div class="app">
@@ -81,6 +81,11 @@
       <button data-boni-view="book" aria-pressed="false">Mi pedido</button>
     </nav>
     <section id="boniConversation" aria-label="Conversación con Bonifacio">
+      <div class="boni-modes" role="group" aria-label="Modo de conversación">
+        <button data-mode="ia" aria-pressed="true">Asistente</button>
+        <button data-mode="carta" aria-pressed="false">Carta guiada</button>
+        <button data-query="Reiniciar preferencias">Limpiar filtros</button>
+      </div>
       <button class="boni-current" type="button" hidden></button>
       <div class="boni-log" role="log" aria-label="Conversación"></div>
       <div class="boni-quick" aria-label="Opciones rápidas">
@@ -90,12 +95,6 @@
         <button id="boniReto">Reto de Wicklow</button>
       </div>
       <form><input aria-label="Pregunta para Boni" placeholder="¿Qué me recomiendas?" maxlength="260" autocomplete="off"><button>Enviar</button></form>
-      <details class="boni-modes"><summary>Modo de conversación</summary><div>
-        <button data-mode="carta" aria-pressed="false">Carta guiada</button>
-        <button data-mode="ia" aria-pressed="true">Asistente</button>
-        <button data-query="Reiniciar preferencias">Limpiar filtros</button>
-        <small class="boni-source" role="status"></small>
-      </div></details>
     </section>
     <section id="boniOrder" aria-label="Libreta del pedido" hidden>
       <div class="boni-paper"><h3>Mi libreta</h3><ul class="boni-book"></ul><p class="boni-total">Libreta vacía</p></div>
@@ -114,7 +113,7 @@
   <script defer src="js/boni-carta.js?v=interacciones"></script>
   <script defer src="js/boni-gestos.js"></script>
   <script defer src="js/boni-en-carta.js"></script>
-  <script defer src="js/boni-chat.js?v=en-carta"></script>
+  <script defer src="js/boni-chat.js?v=chat-vercel"></script>
   <script defer src="js/mesas.js?v=gestos"></script>
 </body>
 </html>

@@ -4,3 +4,6 @@ Thumbs.db
 .idea/
 node_modules/
 .wicklow-mesas/
+dist-vercel/
+.vercel/
+.env*
