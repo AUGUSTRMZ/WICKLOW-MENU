@@ -193,3 +193,91 @@ body:has(#boniChat[open]) {overflow:hidden}
 #boniGuide button[data-guide-add] {background:#f6d38a;color:#152d22;border-color:transparent}
 #boniGuide button:disabled {opacity:.65}
 #boniGuide[hidden],#boniTraveller[hidden] {display:none}
+
+/* Rebote · limitado a los mensajes de la conversación */
+#boniChat .boni-log {
+  padding:4px 9px 7px 5px;
+  scrollbar-width:thin;
+  scrollbar-color:#9abb9859 transparent;
+}
+#boniChat .boni-log article {
+  position:relative;
+  width:fit-content;
+  box-sizing:border-box;
+  margin:12px 0;
+  padding:11px 14px;
+  box-shadow:0 2px 5px #03181026;
+  overflow-wrap:anywhere;
+}
+#boniChat .boni-log article p {font-size:15px;line-height:1.4}
+#boniChat .boni-log .boni-answer {
+  max-width:calc(100% - 41px);
+  margin-left:39px;
+  background:#f8f0dc;
+  color:#193328;
+  border-radius:5px 15px 15px;
+  transform-origin:top left;
+}
+#boniChat .boni-log .boni-answer::before {
+  content:"";position:absolute;left:-39px;top:0;
+  width:29px;height:29px;border-radius:50%;
+  border:1px solid #e9bf78;
+  background:#634622 url('../assets/boni/rotulo-inicio.png') center 3%/110% auto no-repeat;
+}
+#boniChat .boni-log .boni-user {
+  max-width:83%;margin-left:auto;
+  background:#286248;color:#fff;
+  border-radius:15px 5px 15px 15px;
+  transform-origin:top right;
+}
+#boniChat .boni-log article::after {
+  content:"";position:absolute;top:0;left:-6px;
+  border:6px solid transparent;border-top-color:#f8f0dc;
+}
+#boniChat .boni-log .boni-user::after {left:auto;right:-6px;border-top-color:#286248}
+#boniChat .boni-log .boni-origin {color:#70602d;font-size:11px;letter-spacing:.07em;text-transform:uppercase}
+#boniChat .boni-log .boni-product {color:#fff1d4;margin-top:10px}
+#boniChat .boni-log .boni-product p {font-size:13px}
+#boniChat .boni-log .boni-followup .boni-text-action,#boniChat .boni-log .boni-quiz-feedback {color:#235738}
+#boniChat .boni-log .boni-followup .boni-text-action {padding:4px 0;min-height:36px}
+#boniChat .boni-log .boni-product-media .boni-gesture {width:clamp(42px,14vw,68px)}
+#boniChat .boni-log .boni-product-media>img {width:clamp(35px,11vw,50px)}
+#boniChat .boni-log .boni-product-copy {flex:1}
+#boniChat .boni-log .boni-product-actions {align-items:center}
+#boniChat .boni-log .boni-product-actions button {padding:6px 9px;min-height:40px}
+#boniChat .boni-log .boni-product-actions .boni-text-action {padding-inline:0}
+#boniChat .boni-log .boni-product-actions button:not(.boni-text-action) {background:#f6cd7a;color:#112c20}
+#boniChat[aria-busy="true"] .boni-log .boni-answer:last-child > div > p:first-child::after {
+  content:"";display:inline-block;width:5px;height:5px;vertical-align:middle;
+  border-radius:50%;background:#286248;margin:0 12px 0 16px;
+  box-shadow:-8px 0 #286248,8px 0 #286248;
+}
+@media(max-width:365px){
+  #boniChat .boni-log article {padding:10px}
+  #boniChat .boni-log .boni-product {padding:7px;gap:6px}
+  #boniChat .boni-log .boni-product strong {font-size:16px}
+  #boniChat .boni-log .boni-product-media:has(.boni-gesture:not([hidden])) {flex-direction:column}
+}
+@media(prefers-reduced-motion:no-preference){
+  #boniChat .boni-log .boni-user {animation:boniSendBounce .4s ease-out}
+  #boniChat .boni-log .boni-answer {animation:boniReplyBounce .43s .12s ease-out backwards}
+  #boniChat[aria-busy="true"] .boni-log .boni-answer:last-child > div > p:first-child::after {animation:boniTypingDots .95s infinite}
+}
+@keyframes boniSendBounce {
+  0% {opacity:0;transform:translate(16px,10px) scale(.72)}
+  62% {opacity:1;transform:scale(1.025,1.055)}
+  83% {transform:scale(.99)}
+  100% {transform:none}
+}
+@keyframes boniReplyBounce {
+  0% {opacity:0;transform:translateY(7px) scale(.86,.76)}
+  62% {opacity:1;transform:scale(1.012,1.025)}
+  84% {transform:scale(.995)}
+  100% {transform:none}
+}
+@keyframes boniTypingDots {
+  0%,65%,100% {transform:none;box-shadow:-8px 0 #28624888,8px 0 #28624888}
+  16% {transform:none;box-shadow:-8px -4px #286248,8px 0 #28624888}
+  32% {transform:translateY(-4px);box-shadow:-8px 4px #28624888,8px 4px #28624888}
+  48% {transform:none;box-shadow:-8px 0 #28624888,8px -4px #286248}
+}

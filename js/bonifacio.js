@@ -114,6 +114,6 @@
     (/AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg/.test(navigator.userAgent));
   if (apple || !clip.canPlayType('video/webm; codecs="vp9, opus"')) useMask();
   else clip.src = 'assets/boni/rotulo-labios-saludo.webm';
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) start(false);
+  if (preview && !matchMedia('(prefers-reduced-motion: reduce)').matches) start(false);
   else if (preview) dialog.showModal();
 })();

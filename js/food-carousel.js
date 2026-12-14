@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id), stage=$('stage'), wheel=$('wheel'), reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let menu=[],N=0,visualN=0,section='comida',filter='Para picar';
+let menu=[],N=0,visualN=0,section='comida',filter='Comida';
 const mod=(n,m)=>((n%m)+m)%m; const nodes=[], dots=[]; let pos=0,target=0,selected=0,raf=0,drag=null,lastWheel=0;
 function img(src,cls){const i=new Image();i.src=src;i.className=cls;i.alt='';i.draggable=false;return i}
 function rand(seed){let x=Math.sin(seed*127.1+311.7)*43758.5453;return x-Math.floor(x)}
