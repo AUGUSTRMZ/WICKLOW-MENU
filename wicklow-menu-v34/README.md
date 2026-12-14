@@ -75,7 +75,7 @@ Abre **Habla con Boni** y pide una recomendación con varias opciones posibles. 
 
 En local, puedes probar ambas funciones con Vercel CLI. Con el backend Node en el puerto 18093, configura en ese proceso `WICKLOW_PUBLIC_URL=http://127.0.0.1:8312` para generar los QR de prueba. En la terminal de Vercel, configura `WICKLOW_MESAS_URL=http://127.0.0.1:18093` y las variables de Bonifacio. Ejecuta `npm run build` y `npx vercel dev --local --listen 127.0.0.1:8312`. Para escanear desde un celular en la misma red, usa la IP Wi-Fi de la computadora en `WICKLOW_PUBLIC_URL` y haz que Vercel CLI escuche en `0.0.0.0:8312`.
 
-En `/personal.html`, abre la mesa 12 y escanea su QR. En **Habla con Boni**, pide recomendaciones en **Asistente** y observa la etiqueta **IA** o **IA local**. Pasa a **Carta guiada** y usa uno de los botones para comparar la respuesta **Carta**. Puedes anotar lo recomendado y confirmar desde **Mi pedido**. Si el proveedor falla, el modo **Asistente** también mostrará **Carta**.
+En `/personal.html`, abre la mesa 12 y escanea su QR. En **Habla con Boni**, pide recomendaciones en **Asistente** y observa la etiqueta **IA** o **IA local**. Abre **Opciones** y cambia a **Carta guiada** para escribir una pregunta o usar un atajo y comparar la respuesta **Carta**. Al anotar, Bonifacio escribe junto al producto, se lo lleva y regresa. La moneda cae en el caldero de **Mi pedido** y el oro sube por etapas según las unidades en la libreta. El número junto al caldero indica la cantidad exacta. Puedes confirmar desde **Mi pedido**. Si el proveedor falla, el modo **Asistente** también mostrará **Carta**.
 
 ## Estado
 

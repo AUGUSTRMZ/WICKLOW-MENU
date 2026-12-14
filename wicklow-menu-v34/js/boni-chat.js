@@ -1,7 +1,8 @@
 (() => {
   'use strict';
-  const {items,byId,label,plan,response}=BoniCarta;
+  const {byId,label,plan,presentationFor,response}=BoniCarta;
   const portrait='assets/boni/rotulo-inicio.png';
+  const notePortrait='assets/boni/rotulo-libreta-abierta.png';
   const dialog=document.querySelector('#boniChat');
   const log=dialog.querySelector('.boni-log');
   const form=dialog.querySelector('form');
@@ -11,11 +12,23 @@
   const bookOpener=document.querySelector('#boniBookOpen');
   const conversation=document.querySelector('#boniConversation');
   const orderPanel=document.querySelector('#boniOrder');
-  const viewButtons=[...dialog.querySelectorAll('[data-boni-view]')];
+  const viewToggle=dialog.querySelector('#boniViewToggle');
+  const chatGold=viewToggle.firstElementChild;
+  const viewLabel=viewToggle.lastElementChild;
+  const heading=dialog.querySelector('h2');
+  const title=heading.firstElementChild;
+  const goldMeters=[bookOpener.querySelector('.boni-gold-meter'),chatGold];
+  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  const optionsMenu=dialog.querySelector('.boni-options');
+  const optionsToggle=optionsMenu.querySelector('summary');
+  const noteStatus=dialog.querySelector('.boni-note-status');
   const order=new Map();
+  const pendingGold=new Set();
+  let orderCount=0, goldRevision=0;
   const state={lines:[],recent:[],max:null,soft:false,group:'',focus:''};
   let assistant=true, pending=false, lastFocus='', quiz=null;
-  let gesturesReady=false;
+  let presentation=null, chatDelivery=null;
+  let returnToMenu=false;
   const money=value=>'$'+value.toLocaleString('es-MX')+' MXN';
   const node=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
   function button(label,action){
@@ -31,7 +44,25 @@
     element.loading='lazy';
     return element;
   }
-  function showBook(){
+  function paintGold(animate=false){
+    const revision=++goldRevision;
+    const count=orderCount-pendingGold.size;
+    const level=[1,3,5,8].filter(minimum=>count>=minimum).length;
+    const setLevel=()=>{
+      if(revision===goldRevision)goldMeters.forEach(meter=>{meter.dataset.level=level});
+    };
+    const coins=goldMeters.map(meter=>meter.querySelector('.boni-gold-coin'));
+    coins.forEach(coin=>coin.getAnimations?.().forEach(motion=>motion.cancel()));
+    if(!animate||reduceMotion.matches||!coins[0].animate){setLevel();return}
+    const drops=coins.map(coin=>coin.animate([
+      {transform:'translate(-50%,-24px) rotateY(70deg)',opacity:0},
+      {opacity:1,offset:.22},
+      {transform:'translate(-50%,4px) rotateY(0deg)',opacity:1,offset:.75},
+      {transform:'translate(-50%,10px) rotateY(-45deg)',opacity:0}
+    ],{duration:380,easing:'ease-in'}).finished);
+    Promise.allSettled(drops).then(setLevel);
+  }
+  function showBook(keepPending=false){
     book.replaceChildren();
     let total=0,count=0;
     for(const [id,qty] of order){
@@ -51,43 +82,115 @@
       book.append(row);
     }
     if(!count)book.append(node('li','Los productos que anotes aparecerán aquí.'));
+    orderCount=count;
+    if(!keepPending){
+      pendingGold.clear();
+      paintGold();
+    }
     state.lines=[...order.keys()];
     dialog.querySelector('.boni-total').textContent=count?'Total · '+money(total):'Libreta vacía';
     document.querySelector('#boniBookCount').textContent=String(count);
-    bookOpener.setAttribute('aria-label',count?'Mi pedido, '+count+' productos':'Mi pedido');
+    bookOpener.setAttribute('aria-label',count?'Mi pedido, '+count+(count===1?' producto':' productos'):'Mi pedido');
     document.dispatchEvent(new Event('wicklow:libreta'));
   }
-  function add(item,control){
-    noteItem(item);
-    control.textContent='Anotado · '+label(item);
-    control.disabled=true;
-  }
-  function noteItem(item){
+  function add(item){
     order.set(item.id,(order.get(item.id)||0)+1);
-    showBook();
+    const coin={};
+    pendingGold.add(coin);
+    showBook(true);
+    noteStatus.textContent='Anoté '+label(item)+' en tu libreta.';
+    return ()=>{
+      if(pendingGold.delete(coin))paintGold(true);
+    };
   }
-  function setView(view){
-    conversation.hidden=view!=='chat';
-    orderPanel.hidden=view!=='book';
-    dialog.querySelector('h2').textContent=view==='book'?'Mi pedido':'Habla con Boni';
-    viewButtons.forEach(control=>control.setAttribute('aria-pressed',String(control.dataset.boniView===view)));
-    if(view==='chat')log.scrollTop=log.scrollHeight;
+  function setView(view,fromMenu=false){
+    const showingOrder=view==='book';
+    const returningToChat=!showingOrder&&!orderPanel.hidden;
+    returnToMenu=showingOrder&&fromMenu;
+    if(showingOrder){
+      closeOptions();
+      stopChatGestures();
+    }
+    conversation.hidden=showingOrder;
+    orderPanel.hidden=!showingOrder;
+    title.textContent=showingOrder?'Mi pedido':'Habla con Boni';
+    viewLabel.textContent=returnToMenu?'Volver a la carta':showingOrder?'Volver al chat':'Mi pedido';
+    (showingOrder?heading:viewToggle).prepend(chatGold);
+    if(returnToMenu)viewToggle.removeAttribute('aria-controls');
+    else viewToggle.setAttribute('aria-controls',showingOrder?'boniConversation':'boniOrder');
+    if(!showingOrder)log.scrollTop=log.scrollHeight;
+    if(returningToChat)dialog.dispatchEvent(new Event('wicklow:conversacion'));
   }
-  function recommendationCard(item){
+  function closeOptions(){
+    if(!optionsMenu.open)return;
+    if(optionsMenu.contains(document.activeElement))optionsToggle.focus();
+    optionsMenu.open=false;
+  }
+  function hidePresentation(stage=presentation){
+    if(!stage||stage!==presentation)return;
+    presentation=null;
+    WicklowGestos.stop(stage);
+    stage.hidden=true;
+    const media=stage.parentElement;
+    if(!media.querySelector(':scope > img'))media.hidden=true;
+  }
+  function stopChatGestures(){
+    hidePresentation();
+    if(chatDelivery)WicklowGestos.stop(chatDelivery);
+  }
+  function recommendationCard(item,presenting=false){
     const card=node('div');
     card.className='boni-product';
-    if(item.image)card.append(image(item.image));
+    const media=node('div');
+    media.className='boni-product-media';
+    const photo=item.image?image(item.image):null;
+    media.hidden=!photo&&!presenting;
+    if(photo)media.append(photo);
+    const gesture=node('span');
+    gesture.className='boni-gesture';
+    gesture.hidden=!presenting;
+    gesture.setAttribute('aria-hidden','true');
+    const pose=image(presenting?portrait:notePortrait);
+    gesture.append(pose);
+    media.append(gesture);
     const copy=node('div');
+    copy.className='boni-product-copy';
     copy.append(node('strong',label(item)),node('p',money(item.price)));
-    const control=button(item.group==='Cervezas'?'Anotar bebida':'Anotar producto',()=>add(item,control));
+    let annotated=false;
+    const control=button('Anotar',()=>annotate(true));
     control.setAttribute('aria-label','Anotar '+label(item)+' por '+money(item.price));
+    function compact(){
+      media.hidden=true;
+      gesture.hidden=true;
+      card.classList.add('boni-product-annotated');
+      if(chatDelivery===gesture)chatDelivery=null;
+    }
+    function annotate(animate){
+      annotated=true;
+      const deposit=add(item);
+      if(document.activeElement===control)locate.focus({preventScroll:true});
+      const status=node('span','Anotado');
+      status.className='boni-annotated';
+      control.replaceWith(status);
+      hidePresentation();
+      if(animate){
+        chatDelivery=gesture;
+        pose.src=notePortrait;
+        media.hidden=false;
+        gesture.hidden=false;
+        WicklowGestos.deliver(gesture,item.group,deposit,photo).finally(compact);
+      }else{
+        compact();
+      }
+      return deposit;
+    }
     const actions=node('div');
     actions.className='boni-product-actions';
     const locate=button('Ver en la carta',()=>{
       dialog.close();
       WicklowEnCarta.show(item,{
-        alreadyAdded:control.disabled,
-        add:()=>{noteItem(item);control.textContent='Anotado · '+label(item);control.disabled=true},
+        alreadyAdded:annotated,
+        add:()=>annotate(false),
         returnToBoni:()=>open('chat',true),
         unavailable:()=>{
           open('chat',true);
@@ -95,52 +198,52 @@
         }
       });
     });
+    locate.className='boni-text-action';
     locate.setAttribute('aria-label','Ver '+label(item)+' en la carta');
     actions.append(locate,control);
     copy.append(actions);
-    card.append(copy);
+    card.append(media,copy);
     return card;
   }
   function say(text,choices=[],options={}){
     const wrap=node('article');
     wrap.className=options.user?'boni-user':'boni-answer';
     const body=node('div');
-    if(options.alternative){
-      wrap.classList.add('boni-performance');
-      const stage=node('span');
-      stage.className='boni-gesture';
-      stage.setAttribute('aria-hidden','true');
-      stage.append(image(portrait));
-      wrap.append(stage);
-    }else if(!options.user)wrap.append(image(portrait));
     if(options.source){
       const marker=node('small',options.source);
       marker.className='boni-origin';
       body.append(marker);
     }
     body.append(node('p',text));
-    choices.forEach(item=>body.append(recommendationCard(item)));
+    const presenting=options.alternative&&!chatDelivery&&!reduceMotion.matches&&dialog.open&&!conversation.hidden;
+    choices.forEach(item=>body.append(recommendationCard(item,presenting)));
     if(options.alternative){
       log.querySelectorAll('.boni-followup').forEach(previous=>previous.remove());
       const tools=node('div');
       tools.className='boni-followup';
-      tools.append(button('Otra idea',()=>ask('Otra idea')),button('Ver mi pedido',()=>setView('book')));
+      const alternative=button('Otra idea',()=>ask('Otra idea'));
+      alternative.className='boni-text-action';
+      tools.append(alternative);
       body.append(tools);
     }
     wrap.append(body);
     log.append(wrap);
     while(log.childElementCount>24)log.firstElementChild.remove();
     log.scrollTop=log.scrollHeight;
-    if(options.alternative)WicklowGestos.play(wrap.querySelector('.boni-gesture'),'presenta');
+    if(presenting){
+      hidePresentation();
+      const stage=body.querySelector('.boni-product .boni-gesture');
+      presentation=stage;
+      WicklowGestos.play(stage,'presenta').finally(()=>hidePresentation(stage));
+    }
     return body;
   }
   function focusedProduct(){
-    const food=section==='comida'?menu[selected]:null;
-    const whisky=section==='whisky'?wData[wSelected]:null;
-    const visible=food||whisky;
-    if(!visible)return null;
-    const variants=items.filter(item=>item.name===visible.name);
-    return variants[food?(portions.get(food.name)||0):0]||null;
+    if(section==='comida'){
+      const food=menu[selected];
+      return presentationFor(food,portions.get(food?.name)??0);
+    }
+    if(section==='whisky')return presentationFor(wData[wSelected]);
   }
   function syncFocus(focus){
     state.focus=focus?.id||'';
@@ -151,17 +254,15 @@
     }
     const current=dialog.querySelector('.boni-current');
     current.hidden=!focus;
-    if(!focus)return;
-    current.textContent='Anotar '+label(focus)+' · '+money(focus.price);
-    current.onclick=()=>add(focus,current);
-    current.disabled=false;
+    current.replaceChildren();
+    if(focus)current.append(recommendationCard(focus));
   }
   function open(view,keepFocus=false){
     WicklowEnCarta.clear();
-    if(!gesturesReady){gesturesReady=true;WicklowGestos.preload()}
+    WicklowGestos.preload();
     if(!pending&&!keepFocus)syncFocus(focusedProduct());
     if(!dialog.open)dialog.showModal();
-    setView(view);
+    setView(view,view==='book');
   }
   async function ask(text){
     if(!text || pending)return;
@@ -208,20 +309,27 @@
       if(pending)return;
       assistant=control.dataset.mode==='ia';
       dialog.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b===control)));
-      form.hidden=!assistant;
+      closeOptions();
       state.recent=[];
-      say(assistant?'Dime qué se te antoja o qué quieres consultar.':'Elige una opción para empezar.');
     };
   }
-  dialog.querySelectorAll('[data-query]').forEach(control=>control.onclick=()=>ask(control.dataset.query));
+  dialog.querySelectorAll('[data-query]').forEach(control=>control.onclick=()=>{
+    if(pending)return;
+    closeOptions();
+    ask(control.dataset.query);
+  });
   form.onsubmit=event=>{
     event.preventDefault();
     if(!pending&&input.value.trim()){ask(input.value.trim());input.value=''}
   };
   opener.onclick=()=>open('chat');
   bookOpener.onclick=()=>open('book');
-  viewButtons.forEach(control=>control.onclick=()=>setView(control.dataset.boniView));
+  viewToggle.onclick=()=>{
+    if(returnToMenu)dialog.close();
+    else setView(conversation.hidden?'chat':'book');
+  };
   document.querySelector('#boniReto').onclick=()=>{
+    closeOptions();
     if(quiz?.isConnected){quiz.closest('article').scrollIntoView({block:'nearest'});return}
     quiz=say('Reto de Wicklow. ¿Qué acompaña a los Fish & Chips?');
     const feedback=node('p');
@@ -249,6 +357,12 @@
   }
   globalThis.WicklowLibreta={
     lines:()=>[...order].map(([id,qty])=>({id,qty})),
+    add:id=>{
+      const item=byId.get(id);
+      if(!item)return null;
+      const deposit=add(item);
+      return {quantity:order.get(id),deposit};
+    },
     clear:()=>{order.clear();showBook()},
     restore:lines=>{
       order.clear();
@@ -257,7 +371,17 @@
     }
   };
   dialog.querySelector('.boni-close').onclick=()=>dialog.close();
-  dialog.addEventListener('keydown',event=>event.stopPropagation());
+  dialog.addEventListener('keydown',event=>{
+    event.stopPropagation();
+    if(event.key==='Escape'&&optionsMenu.open){
+      event.preventDefault();
+      closeOptions();
+    }
+  });
+  dialog.addEventListener('close',()=>{
+    closeOptions();
+    stopChatGestures();
+  });
   showBook();
   say('¡Qué gusto verte! ¿Buscas algo para compartir o un complemento para tu pedido?');
   if(new URLSearchParams(location.search).get('bot')==='prueba'){

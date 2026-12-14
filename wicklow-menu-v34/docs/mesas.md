@@ -4,7 +4,7 @@ Ejecuta `npm ci` y `npm start` desde la raíz. El [menú público](http://127.0.
 
 En **QR de mesas**, abre un enlace para probar una mesa o usa **Imprimir QR**. La prueba incluye las mesas 12 a 17. En **Mesas**, pulsa **Abrir mesa** para iniciar una visita. Cada celular que escanee el QR puede abrir **Habla con Boni**, anotar productos y enviar su propia comanda. **Cocina** y **Runner** agrupan los folios por mesa. Cuando pulsas **Cerrar mesa**, la carta sigue disponible y se bloquean los envíos nuevos. El personal aún puede terminar las comandas recibidas. El mismo QR sirve para la siguiente visita.
 
-En la conversación, pulsa **Ver en la carta** para que Boni señale la ficha de la sugerencia. Puedes anotarla desde ahí y confirmar en **Mi pedido**. Boni brinda cuando el servidor confirma la recepción y muestra el folio y el total de la comanda.
+Para pedir desde la carta, elige la presentación si el producto ofrece varias y pulsa **Anotar** en su ficha. Boni hace el gesto junto al producto y regresa hasta el caldero de **Mi pedido**, donde deja caer una moneda. Los productos de la carta y del chat llegan a la misma libreta. En la conversación, **Ver en la carta** también abre la ficha de la sugerencia de Boni. Revisa y confirma en **Mi pedido**. Boni brinda cuando el servidor confirma la recepción y muestra el folio y el total de la comanda.
 
 ## Configuración del local
 

@@ -165,11 +165,11 @@
     if(syncAfterSend)sync();
   };
   cancel.onclick=()=>{confirming=false;paint();showState();button.focus()};
-  document.querySelector('#boniChat').addEventListener('close',()=>{
+  const dialog=document.querySelector('#boniChat');
+  function resetConfirmation(){
     if(confirming){confirming=false;paint();showState()}
-  });
-  document.querySelector('[data-boni-view="chat"]').addEventListener('click',()=>{
-    if(confirming){confirming=false;paint();showState()}
-  });
+  }
+  dialog.addEventListener('close',resetConfirmation);
+  dialog.addEventListener('wicklow:conversacion',resetConfirmation);
   setInterval(()=>{if(!document.hidden)sync()},3000);
 })();

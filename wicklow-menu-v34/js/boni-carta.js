@@ -2,17 +2,21 @@
   'use strict';
   const key = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   const items = [];
+  const variantsByRow = new WeakMap();
   function add(row, group, variants) {
-    variants.forEach(([size, price], variant) => {
-      items.push({id: key(row.name).replaceAll(' ', '-') + '-' + variant, name: row.name, group, size, price,
-        description:row.desc || row.notes || '',image:row.plate||row.src||wAssets[row.id]||''});
-    });
+    const presentations = variants.map(([size, price], variant) => ({
+      id: key(row.name).replaceAll(' ', '-') + '-' + variant, name: row.name, group, size, price,
+      description:row.desc || row.notes || '',image:row.plate||row.src||wAssets[row.id]||''
+    }));
+    variantsByRow.set(row,presentations);
+    items.push(...presentations);
   }
   allFood.forEach(row => add(row, row.cat, row.options?.map(o => [o.label, o.price]) || [['', Number(row.price.replace(/\D/g,''))]]));
   beerData.forEach(row => add(row, 'Cervezas', [['330 ml',row.small], ['1 L',row.large]]));
   beerTarroData.forEach(row => add(row, 'Tarros', [['325 ml',row.prices[0]], ['1 L',row.prices[1]]]));
   wData.forEach(row => add(row, 'Whisky', [['',row.price]]));
   const byId = new Map(items.map(item => [item.id,item]));
+  const presentationFor = (row,variant=0) => variantsByRow.get(row)?.[variant];
   const isDrink = item => ['Cervezas','Tarros','Whisky','Sin alcohol'].includes(item.group);
   const label = item => item.name + (item.size ? ' · ' + item.size : '');
   function plan(message, context) {
@@ -93,5 +97,5 @@
     }
     return 'Te propongo '+selection.name+part+' por $'+selection.price+' MXN.'+reason;
   }
-  globalThis.BoniCarta={items,byId,label,plan,response};
+  globalThis.BoniCarta={items,byId,label,plan,presentationFor,response};
 })();

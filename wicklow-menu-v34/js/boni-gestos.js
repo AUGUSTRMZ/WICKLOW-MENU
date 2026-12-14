@@ -2,45 +2,199 @@
   'use strict';
   const clips={
     presenta:{frames:30,ms:1210,file:'assets/boni/rotulo-presenta.webp'},
+    anota:{frames:8,ms:1840,file:'assets/boni/rotulo-anota.png',sequence:[0,1,2,3,4,5,4,5,4,5,6,7,7]},
+    anotaBreve:{frames:8,ms:940,file:'assets/boni/rotulo-anota.png',sequence:[2,3,4,5,6,7]},
+    plato:{frames:12,ms:1550,file:'assets/boni/rotulo-servicio.png',sequence:[0,0,1,2,1,2,1,2,3,3,3]},
+    bebida:{frames:12,ms:1550,file:'assets/boni/rotulo-servicio.png',sequence:[4,4,5,6,5,6,5,6,7,7,7]},
+    regresa:{frames:12,ms:1120,file:'assets/boni/rotulo-servicio.png',sequence:[8,9,8,9,8,9,10,11,11,11]},
     brinda:{frames:36,ms:1450,file:'assets/boni/rotulo-brinda.webp'}
   };
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const running=new WeakMap();
+  const deliveries=new WeakMap();
+  let activeDelivery=null;
+  let deliveryCount=0;
+  let preloaded=false;
   function preload(){
-    if(reduced.matches)return;
-    Object.values(clips).forEach(clip=>{
+    if(reduced.matches||preloaded)return;
+    preloaded=true;
+    new Set(Object.values(clips).map(clip=>clip.file)).forEach(file=>{
       const sprite=new Image();
-      sprite.src=clip.file;
+      sprite.src=file;
     });
   }
-  async function play(stage,name){
-    if(reduced.matches||!stage)return;
+  function stopClip(stage){
+    const current=running.get(stage);
+    if(!current)return;
+    running.delete(stage);
+    current.motion?.cancel();
+    current.sprite.remove();
+    delete stage.dataset.gesto;
+  }
+  function stop(stage){
+    const delivery=deliveries.get(stage);
+    deliveries.delete(stage);
+    if(activeDelivery===delivery)activeDelivery=null;
+    delivery?.motion?.cancel();
+    delivery?.pickup?.cancel();
+    stopClip(stage);
+  }
+  async function play(stage,name,onStart,pace=1){
     const clip=clips[name];
-    const token={};
-    running.set(stage,token);
+    if(!stage||!clip)return;
+    stopClip(stage);
+    if(reduced.matches||!stage.animate)return;
     const sprite=new Image();
     sprite.src=clip.file;
     sprite.alt='';
     sprite.className='boni-sprite';
     sprite.style.width=(clip.frames*100)+'%';
-    try{await sprite.decode()}catch{return}
-    if(!stage.isConnected||running.get(stage)!==token||reduced.matches)return;
-    stage.querySelector('.boni-sprite')?.remove();
+    const current={sprite,motion:null};
+    running.set(stage,current);
+    try{await sprite.decode()}catch{
+      if(running.get(stage)===current)stopClip(stage);
+      return;
+    }
+    if(running.get(stage)!==current)return;
+    if(!stage.isConnected||reduced.matches){stopClip(stage);return}
     stage.append(sprite);
     stage.dataset.gesto=name;
-    const motion=sprite.animate(
-      [{transform:'translateX(0)'},{transform:'translateX(-'+((clip.frames-1)*100/clip.frames)+'%)'}],
-      {duration:clip.ms,easing:'steps('+(clip.frames-1)+', end)'}
-    );
+    const frame=index=>'translateX('+(-index*100/clip.frames)+'%)';
+    const poses=clip.sequence?.map(index=>({transform:frame(index),easing:'steps(1, end)'}));
+    const duration=clip.ms*pace;
+    current.motion=sprite.animate(poses||[{transform:frame(0)},{transform:frame(clip.frames-1)}],{
+      duration,easing:poses?'linear':'steps('+(clip.frames-1)+', end)'
+    });
+    onStart?.(duration);
     function finish(){
       sprite.remove();
-      if(running.get(stage)===token){
+      if(running.get(stage)===current){
         running.delete(stage);
         delete stage.dataset.gesto;
       }
     }
-    motion.onfinish=finish;
-    motion.oncancel=finish;
+    current.motion.onfinish=finish;
+    current.motion.oncancel=finish;
+    return current.motion.finished.then(()=>true,()=>false);
   }
-  globalThis.WicklowGestos={play,preload};
+  function liftProduct(stage,product,duration){
+    if(!product?.isConnected||!product.animate)return;
+    const image=product.getBoundingClientRect();
+    const actor=stage.getBoundingClientRect();
+    if(!image.width||!actor.width)return;
+    const dx=actor.left+actor.width*.52-(image.left+image.width*.5);
+    const dy=actor.top+actor.height*.49-(image.top+image.height*.5);
+    const scale=Math.min(.85,actor.width*.38/Math.max(image.width,image.height));
+    return product.animate([
+      {translate:'0px 0px',scale:1,opacity:1},
+      {translate:(dx*.22)+'px '+(dy*.22-5)+'px',scale:1-(1-scale)*.3,opacity:1,offset:.36},
+      {translate:dx+'px '+dy+'px',scale,opacity:0}
+    ],{duration,easing:'cubic-bezier(.31,.08,.32,1)',fill:'forwards'});
+  }
+  function dockRoute(stage,motion,measureDock){
+    const dock=measureDock?.();
+    if(!dock?.width)return null;
+    const departure=stage.getBoundingClientRect();
+    motion?.cancel();
+    const base=stage.getBoundingClientRect();
+    if(!base.width)return null;
+    // Use the same point near the feet as the stage's transform origin.
+    const origin=rect=>({x:rect.left+rect.width*.5,y:rect.top+rect.height*.91});
+    const from=origin(departure);
+    const atRest=origin(base);
+    const to={x:dock.left+dock.width*.5,y:dock.top+dock.height*.08};
+    const facing=to.x>=from.x?'-1 1':'1 1';
+    const pose=(point,size,opacity=1)=>({
+      translate:(point.x-atRest.x)+'px '+(point.y-atRest.y)+'px',
+      transform:'scale('+size+')',scale:facing,opacity
+    });
+    const start=pose(from,departure.width/base.width);
+    const midway={x:from.x+(to.x-from.x)*.63,y:from.y+(to.y-from.y)*.58-16};
+    const end=pose(to,.49);
+    return {end,frames:[
+      {...start,opacity:0},
+      {...start,offset:.12,easing:'cubic-bezier(.2,.56,.4,1)'},
+      {...pose(midway,.37),offset:.64,easing:'ease-out'},
+      end
+    ]};
+  }
+  async function deliver(stage,group,onReturn,product,measureDock){
+    if(activeDelivery&&activeDelivery.stage!==stage)stop(activeDelivery.stage);
+    stop(stage);
+    const pose=stage.querySelector('img');
+    pose.src='assets/boni/rotulo-libreta-abierta.png';
+    const action={stage,motion:null,pickup:null};
+    activeDelivery=action;
+    deliveries.set(stage,action);
+    const active=()=>deliveries.get(stage)===action&&stage.isConnected;
+    function clearProduct(){
+      if(active())product?.classList.add('boni-picked');
+      action.pickup?.cancel();
+      action.pickup=null;
+    }
+    function move(steps,ms){
+      const previous=action.motion;
+      action.motion=stage.animate(steps,{duration:ms,fill:'both'});
+      previous?.cancel();
+      return action.motion;
+    }
+    let reported=false;
+    function report(){
+      if(reported)return;
+      reported=true;
+      onReturn();
+    }
+    const load=['Cervezas','Tarros','Whisky','Sin alcohol'].includes(group)?'bebida':'plato';
+    const quick=deliveryCount++%2===1;
+    const pace=quick ? .64 : 1;
+    const resting='translate3d(0,0,0) scale(1)';
+    const away=quick?'translate3d(66%,-24%,0) scale(.22)':'translate3d(60%,-38%,0) scale(.19)';
+    try{
+      if(!await play(stage,quick?'anotaBreve':'anota')||!active())return;
+      const pickupMs=quick?230:320;
+      action.pickup=liftProduct(stage,product,pickupMs);
+      const lifted=action.pickup?'translate3d(0,-2%,0) scale(1.02)':resting;
+      if(action.pickup){
+        move([{transform:resting},{transform:lifted}],pickupMs);
+        await action.pickup.finished.catch(()=>{});
+        if(!active())return;
+      }
+      clearProduct();
+      if(!await play(stage,load,ms=>move([
+        {transform:lifted,opacity:1},
+        {transform:'translate3d(4%,-1%,0) scale(.98)',opacity:1,offset:.2,easing:'cubic-bezier(.28,.06,.42,1)'},
+        {transform:away,opacity:1,offset:.9},
+        {transform:away,opacity:0}
+      ],ms),pace)||!active())return;
+      pose.src='assets/boni/rotulo-regreso.png';
+      let route=null;
+      const returnPace=measureDock?Math.max(.82,pace)*1.12:pace;
+      const returned=await play(stage,'regresa',ms=>{
+        route=dockRoute(stage,action.motion,measureDock);
+        if(route){
+          move(route.frames,ms);
+          return;
+        }
+        move([
+          {transform:away,opacity:0},
+          {transform:away,opacity:1,offset:.12,easing:'cubic-bezier(.24,.58,.38,1)'},
+          {transform:resting,opacity:1}
+        ],ms);
+        report();
+      },returnPace);
+      if(route&&returned&&active()){
+        report();
+        await move([route.end,{...route.end,offset:.58},{...route.end,opacity:0}],420).finished.catch(()=>{});
+      }
+    }finally{
+      if(deliveries.get(stage)===action){
+        clearProduct();
+        action.motion?.cancel();
+        deliveries.delete(stage);
+      }
+      if(activeDelivery===action)activeDelivery=null;
+      report();
+    }
+  }
+  globalThis.WicklowGestos={play,preload,stop,deliver};
 })();

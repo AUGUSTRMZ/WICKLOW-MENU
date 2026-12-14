@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="css/beer.css">
   <link rel="stylesheet" href="css/scene-layout.css">
   <link rel="stylesheet" href="css/bonifacio.css?v=rotulo">
-  <link rel="stylesheet" href="css/boni-chat.css?v=chat-vercel">
+  <link rel="stylesheet" href="css/boni-chat.css?v=llegada-caldero">
 </head>
 
 <body><div class="app">
@@ -64,37 +64,57 @@
   <script defer src="js/bonifacio.js?v=labios"></script>
   <nav id="boniDock" aria-label="Bonifacio y pedido">
     <button id="boniChatOpen" type="button" aria-haspopup="dialog"><img src="assets/boni/rotulo-inicio.png" alt=""><span>Habla con Boni</span></button>
-    <button id="boniBookOpen" type="button" aria-haspopup="dialog">Mi pedido <span id="boniBookCount" aria-hidden="true">0</span></button>
+    <button id="boniBookOpen" type="button" aria-haspopup="dialog">
+      <span class="boni-gold-meter" data-level="0" aria-hidden="true"><span class="boni-gold-pot"></span><span class="boni-gold-coin"></span></span>
+      Mi pedido <span id="boniBookCount" aria-hidden="true">0</span>
+    </button>
+    <p id="cartaPedidoEstado" role="status" aria-atomic="true"></p>
   </nav>
   <div id="boniTraveller" aria-hidden="true" hidden>
     <img class="boni-travel-pose" src="assets/boni/rotulo-inicio.png" alt="">
     <img class="boni-point-pose" alt="">
+    <span class="boni-gesture boni-note-pose" hidden><img src="assets/boni/rotulo-libreta-abierta.png" alt="" loading="lazy"></span>
   </div>
   <aside id="boniGuide" aria-label="Producto señalado por Bonifacio" hidden>
     <div class="boni-guide-title"><div><span>Aquí está</span><strong></strong></div><button type="button" data-guide-close aria-label="Cerrar recomendación">×</button></div>
     <div class="boni-guide-actions"><button type="button" data-guide-back>Volver con Boni</button><button type="button" data-guide-add>Anotar</button></div>
   </aside>
   <dialog id="boniChat" aria-labelledby="boniChatTitle">
-    <header><div class="boni-heading"><img src="assets/boni/rotulo-inicio.png" alt=""><div><h2 id="boniChatTitle">Habla con Boni</h2><span id="boniMesa">Wicklow Irish Pub</span></div></div><button class="boni-close" aria-label="Cerrar chat">×</button></header>
-    <nav class="boni-tabs" aria-label="Conversación y pedido">
-      <button data-boni-view="chat" aria-pressed="true">Conversación</button>
-      <button data-boni-view="book" aria-pressed="false">Mi pedido</button>
-    </nav>
+    <header>
+      <div class="boni-heading"><img src="assets/boni/rotulo-libreta-cerrada.png" alt=""><div>
+        <h2 id="boniChatTitle"><span>Habla con Boni</span></h2><span id="boniMesa">Wicklow Irish Pub</span>
+      </div></div>
+      <div class="boni-header-actions">
+        <button id="boniViewToggle" class="boni-text-action" type="button" aria-controls="boniOrder">
+          <span class="boni-gold-meter" data-level="0" aria-hidden="true"><span class="boni-gold-pot"></span><span class="boni-gold-coin"></span></span>
+          <span>Mi pedido</span>
+        </button>
+        <button class="boni-close boni-text-action" type="button" aria-label="Cerrar chat">×</button>
+      </div>
+    </header>
     <section id="boniConversation" aria-label="Conversación con Bonifacio">
-      <div class="boni-modes" role="group" aria-label="Modo de conversación">
-        <button data-mode="ia" aria-pressed="true">Asistente</button>
-        <button data-mode="carta" aria-pressed="false">Carta guiada</button>
-        <button data-query="Reiniciar preferencias">Limpiar filtros</button>
-      </div>
-      <button class="boni-current" type="button" hidden></button>
       <div class="boni-log" role="log" aria-label="Conversación"></div>
-      <div class="boni-quick" aria-label="Opciones rápidas">
-        <button data-query="¿Con qué acompaño mi pedido?">Complemento</button>
-        <button data-query="Algo para compartir hasta $200">Para compartir</button>
-        <button data-query="Bebida sin alcohol hasta $55">Sin alcohol</button>
-        <button id="boniReto">Reto de Wicklow</button>
+      <div class="boni-note-status" role="status"></div>
+      <div class="boni-composer">
+        <form><input aria-label="Pregunta para Boni" placeholder="¿Qué me recomiendas?" maxlength="260" autocomplete="off"><button>Enviar</button></form>
+        <details class="boni-options">
+          <summary>Opciones</summary>
+          <div class="boni-options-panel">
+            <div class="boni-modes" role="group" aria-label="Modo de conversación">
+              <button type="button" data-mode="ia" aria-pressed="true">Asistente</button>
+              <button type="button" data-mode="carta" aria-pressed="false">Carta guiada</button>
+            </div>
+            <div class="boni-quick" role="group" aria-label="Acciones rápidas">
+              <button type="button" data-query="¿Con qué acompaño mi pedido?">Complemento</button>
+              <button type="button" data-query="Algo para compartir hasta $200">Para compartir</button>
+              <button type="button" data-query="Bebida sin alcohol hasta $55">Sin alcohol</button>
+              <button type="button" id="boniReto">Reto de Wicklow</button>
+              <button type="button" data-query="Reiniciar preferencias">Limpiar filtros</button>
+            </div>
+            <div class="boni-current" hidden></div>
+          </div>
+        </details>
       </div>
-      <form><input aria-label="Pregunta para Boni" placeholder="¿Qué me recomiendas?" maxlength="260" autocomplete="off"><button>Enviar</button></form>
     </section>
     <section id="boniOrder" aria-label="Libreta del pedido" hidden>
       <div class="boni-paper"><h3>Mi libreta</h3><ul class="boni-book"></ul><p class="boni-total">Libreta vacía</p></div>
@@ -110,10 +130,11 @@
       </div>
     </section>
   </dialog>
-  <script defer src="js/boni-carta.js?v=interacciones"></script>
-  <script defer src="js/boni-gestos.js"></script>
-  <script defer src="js/boni-en-carta.js"></script>
-  <script defer src="js/boni-chat.js?v=chat-vercel"></script>
-  <script defer src="js/mesas.js?v=gestos"></script>
+  <script defer src="js/boni-carta.js?v=pedido-carta"></script>
+  <script defer src="js/boni-gestos.js?v=llegada-caldero"></script>
+  <script defer src="js/boni-en-carta.js?v=llegada-caldero"></script>
+  <script defer src="js/boni-chat.js?v=servicio-carta"></script>
+  <script defer src="js/pedido-carta.js?v=servicio-carta"></script>
+  <script defer src="js/mesas.js?v=libreta"></script>
 </body>
 </html>

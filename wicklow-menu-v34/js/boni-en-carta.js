@@ -3,6 +3,8 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const guide = document.querySelector('#boniGuide');
   const traveller = document.querySelector('#boniTraveller');
+  const note = traveller.querySelector('.boni-note-pose');
+  const cauldron = document.querySelector('#boniBookOpen .boni-gold-pot');
   const pointPath = 'assets/boni/rotulo-senala.webp';
   const title = guide.querySelector('strong');
   const action = guide.querySelector('[data-guide-add]');
@@ -18,9 +20,14 @@
     animation?.cancel();
     animation = null;
     current?.target.classList.remove('boni-found');
+    current?.product?.classList.remove('boni-picked');
     current = null;
     delete traveller.dataset.arrived;
+    delete traveller.dataset.noting;
+    delete traveller.dataset.destination;
     traveller.hidden = true;
+    WicklowGestos.stop(note);
+    note.hidden = true;
     guide.hidden = true;
   }
 
@@ -81,12 +88,13 @@
   function destination(target) {
     const rect=target.getBoundingClientRect();
     const width=traveller.offsetWidth,height=traveller.offsetHeight;
-    const flip=rect.left<width*.76&&innerWidth-rect.right>rect.left;
+    const noting=traveller.hasAttribute('data-noting');
+    const flip=(noting||rect.left<width*.76)&&innerWidth-rect.right>rect.left;
     const x=flip?rect.right-width*.18:rect.left-width*.82;
     const y=rect.top+rect.height*.42-height*.44;
     return {
       flip,
-      x:Math.min(innerWidth-width-6,Math.max(6,x)),
+      x:Math.min(innerWidth-width-(noting?2:6),Math.max(noting?2:6,x)),
       y:Math.min(Math.max(8,innerHeight-height-130),Math.max(65,y)),
       visible:rect.bottom>76&&rect.top<innerHeight-105
     };
@@ -98,8 +106,48 @@
     traveller.classList.toggle('boni-offscreen',!point.visible);
   }
   function followViewport() {
-    if (!current||animation)return;
+    if (!current||animation||traveller.hidden||traveller.dataset.destination)return;
     position(destination(current.target));
+  }
+
+  function track(target,anchor) {
+    const product=target.matches('img')?target:target.querySelector('.beer-card-visual img');
+    current={target,anchor,product};
+  }
+
+  function deliver(group,deposit) {
+    const token=revision;
+    animation?.cancel();
+    animation=null;
+    traveller.dataset.noting='';
+    traveller.hidden=false;
+    note.hidden=false;
+    if(!destination(current.target).visible){
+      current.anchor.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+    }
+    followViewport();
+    return WicklowGestos.deliver(note,group,deposit,current.product,()=>{
+      traveller.dataset.destination='caldero';
+      traveller.classList.remove('boni-offscreen');
+      return cauldron.getBoundingClientRect();
+    }).finally(()=>{
+      if(token!==revision)return;
+      traveller.hidden=true;
+      note.hidden=true;
+      delete traveller.dataset.destination;
+      if(guide.hidden)clear();
+    });
+  }
+
+  function serve(item,target,anchor,deposit) {
+    clear();
+    if(reduced.matches||!target?.getClientRects().length){
+      deposit();
+      return;
+    }
+    track(target,anchor);
+    WicklowGestos.preload();
+    deliver(item.group,deposit);
   }
 
   async function show(item,{add,alreadyAdded,returnToBoni,unavailable}) {
@@ -116,15 +164,16 @@
     result.anchor.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
     await nextFrame();
     if (token!==revision)return;
-    current=result;
+    track(result.target,result.anchor);
     result.target.classList.add('boni-found');
     title.textContent=BoniCarta.label(item)+' · $'+item.price.toLocaleString('es-MX')+' MXN';
     action.textContent=alreadyAdded?'Anotado':'Anotar';
     action.disabled=alreadyAdded;
     action.onclick=()=>{
-      add();
+      const deposit=add();
       action.textContent='Anotado';
       action.disabled=true;
+      deliver(item.group,deposit);
       back.focus({preventScroll:true});
     };
     back.onclick=()=>{clear();returnToBoni()};
@@ -165,5 +214,5 @@
     if (event.key==='Escape'&&!guide.hidden){dismiss.click();return}
     if (current&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)&&!event.target.closest('#boniChat,#boniGuide'))clear();
   });
-  globalThis.WicklowEnCarta={show,clear};
+  globalThis.WicklowEnCarta={show,serve,clear};
 })();
