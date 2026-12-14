@@ -9,6 +9,7 @@ function beerLayout(){
     const show=Math.abs(angle)<1.68;
     page.hidden=!show && i!==beerIndex;
     if(page.hidden)return;
+    const product=page.querySelector('.brew-bottle'); if(!product.hasAttribute('src'))product.src=beerData[i].src;
     const visual=page.querySelector('.beer-card-visual');
     const depth=Math.max(0,Math.cos(angle)), curve=Math.sin(angle);
     const scale=.18+.82*depth**1.44;
@@ -79,8 +80,9 @@ function beerBuild(){
     page.hidden=true;
     page.innerHTML='<article class="beer-card"><div class="beer-card-visual"><div class="brew-orbit"></div></div><div class="beer-info"><div class="eyebrow">Cheve</div><h3></h3><div class="beer-card-meta"></div><div class="brew-notes"></div><div class="portion-choices"></div></div></article>';
     const orbit=page.querySelector('.brew-orbit');
-    const bottle=img(d.src,'brew-bottle');
+    const bottle=new Image(); bottle.className='brew-bottle'; bottle.draggable=false; bottle.fetchPriority=index===beerIndex?'high':'auto';
     bottle.alt=d.name;
+    if(d.draft) bottle.classList.add('brew-draft');
     orbit.append(bottle);
     positions.forEach(([x,y,size],k)=>{
       const a=d.aromas[k%d.aromas.length];
@@ -91,7 +93,7 @@ function beerBuild(){
       orbit.append(bit);
     });
     page.querySelector('h3').textContent=d.name;
-    page.querySelector('.beer-card-meta').textContent=[d.abv&&d.abv+' Alc. Vol.',d.ibu&&'IBU '+d.ibu].filter(Boolean).join(' · ');
+    page.querySelector('.beer-card-meta').textContent=[d.draft&&'De barril',d.abv&&d.abv+' Alc. Vol.',d.ibu&&'IBU '+d.ibu].filter(Boolean).join(' · ');
     const notes=page.querySelector('.brew-notes');
     notes.textContent=d.aromas.map(a=>a.name).join(' · ');
     notes.title='Representación visual de notas aromáticas';

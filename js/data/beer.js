@@ -88,6 +88,7 @@ const beerData = [
   },
   {
     "name": "Indio",
+    "draft": true,
     "src": "assets/images/beer/indio.webp",
     "abv": "4.9%",
     "variants": [
@@ -421,6 +422,7 @@ const beerData = [
   },
   {
     "name": "Wicklow Imperial Stout",
+    "draft": true,
     "src": "assets/images/beer/wicklow-imperial-stout.webp",
     "abv": "8.5%",
     "variants": [
