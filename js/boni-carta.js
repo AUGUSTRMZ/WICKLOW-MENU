@@ -6,7 +6,7 @@
   function add(row, group, variants) {
     const presentations = variants.map(([size, price], variant) => ({
       id: key(row.name).replaceAll(' ', '-') + '-' + variant, name: row.name, group, size, price,
-      description:row.desc || row.notes || '',image:row.plate||row.src||wAssets[row.id]||'',
+      description:row.desc || row.notes || '',image:row.plate||row.src||'',
       alcoholFree:row.alcoholFree===true||group==='Sin alcohol'
     }));
     variantsByRow.set(row,presentations);

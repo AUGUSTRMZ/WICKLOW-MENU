@@ -30,10 +30,6 @@
   food.setAttribute('aria-describedby','name');
   $('portionChoices').after(food);
 
-  const whisky=orderButton(()=>presentationFor(wData[wSelected]),()=>wNodes[wSelected]?.querySelector('.w-bottle'),$('wRoom'));
-  whisky.setAttribute('aria-describedby','wTitle');
-  $('wPrice').parentElement.after(whisky);
-
   function bindDrinks(selector,rows) {
     document.querySelectorAll(selector).forEach((card,index)=>{
       const sizes=[...card.querySelectorAll('.portion')];
@@ -50,6 +46,7 @@
     });
   }
 
+  bindDrinks('#whiskyPages .beer-card',wData);
   bindDrinks('#beerPages .beer-card',beerData);
   bindDrinks('#beerTarros .beer-tarro',beerTarroData);
 })();

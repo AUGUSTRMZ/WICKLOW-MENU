@@ -1,5 +1,28 @@
-let beerIndex=0, beerFilter='cervezas', beerSwipe=null, beerBusy=false, beerWheelTime=0;
-const beerGroups=[], beerDots=[];
+function createDrinkWheel(category,beerData){
+const isWhisky=category==='whisky';
+const $=id=>document.getElementById(isWhisky?id.replace(/^beer/,'whisky'):id);
+let beerIndex=0, beerFilter=category, beerSwipe=null, beerBusy=false, beerWheelTime=0;
+let beerGroups=[], beerDots=[];
+const catalog=beerData, pages=beerGroups, dotsByRow=beerDots;
+const lastSelection=new Map();
+function switchWhisky(f){
+  if(beerData.length)lastSelection.set(beerData[0].family,beerIndex);
+  cancelAnimationFrame(beerFrame);
+  beerFrame=0;beerSwipe=null;beerBusy=false;beerWheelTime=0;
+  beerFilter=f;
+  const matches=catalog.map((d,i)=>d.family===f?i:-1).filter(i=>i>=0);
+  if(matches.length){
+    pages.forEach((page,i)=>{
+      page.hidden=true;page.classList.remove('is-center');page.inert=true;
+      page.setAttribute('aria-hidden','true');dotsByRow[i].hidden=true;
+    });
+    beerGroups=matches.map(i=>pages[i]);
+    beerDots=matches.map(i=>dotsByRow[i]);
+    beerData=matches.map(i=>catalog[i]);
+    beerPos=beerTarget=beerIndex=lastSelection.get(f)||0;
+  }
+  showWhiskyCategory(f,beerDraw);
+}
 let beerPos=0, beerTarget=0, beerFrame=0;
 const beerDelta=(i,pos)=>mod(i-pos+beerData.length/2,beerData.length)-beerData.length/2;
 function beerLayout(){
@@ -9,7 +32,7 @@ function beerLayout(){
     const show=Math.abs(angle)<1.68;
     page.hidden=!show && i!==beerIndex;
     if(page.hidden)return;
-    const product=page.querySelector('.brew-bottle'); if(!product.hasAttribute('src'))product.src=beerData[i].src;
+    const product=page.querySelector('.brew-bottle'); if((!isWhisky||section===category)&&!product.hasAttribute('src'))product.src=beerData[i].src;
     const visual=page.querySelector('.beer-card-visual');
     const depth=Math.max(0,Math.cos(angle)), curve=Math.sin(angle);
     const scale=.18+.82*depth**1.44;
@@ -30,9 +53,12 @@ function beerDraw(){
     const start=Math.min(Math.max(0,beerIndex-3),Math.max(0,beerData.length-7));
     beerDots[i].hidden=i<start||i>=start+7;
   });
+  if(isWhisky && section===category){
+    beerGroups[beerIndex].querySelectorAll('.brew-bit:empty').forEach(bit=>bit.append(img(bit.dataset.src,'brew-fruit')));
+  }
   beerLayout();
   // Una sola capa de burbujas para toda la ruleta.
-  beerGroups[beerIndex].querySelector('.brew-orbit').prepend(beerFizz);
+  if(!isWhisky)beerGroups[beerIndex].querySelector('.brew-orbit').prepend(beerFizz);
   $('beerCount').textContent=String(beerIndex+1).padStart(2,'0')+' / '+beerData.length;
   $('beerCount').setAttribute('aria-label',beerData[beerIndex].name+' '+$('beerCount').textContent);
 }
@@ -55,11 +81,11 @@ function beerChoose(i,direction=0){
   }
   turn(time);
 }
-function beerSetFilter(f){beerFilter=f;const b=f==='cervezas';$('beerProducts').hidden=!b;$('beerTarros').hidden=b;for(const [id,on] of [['beerFilterCervezas',b],['beerFilterTarros',!b]]){$(id).classList.toggle('active',on);$(id).setAttribute('aria-pressed',String(on))}if(b&&!beerBusy)beerDraw()}
+function beerSetFilter(f){if(isWhisky)return switchWhisky(f);beerFilter=f;const b=f==='cervezas';$('beerProducts').hidden=!b;$('beerTarros').hidden=b;for(const [id,on] of [['beerFilterCervezas',b],['beerFilterTarros',!b]]){$(id).classList.toggle('active',on);$(id).setAttribute('aria-pressed',String(on))}if(b&&!beerBusy)beerDraw()}
 const beerFizz=document.createElement('div');
 beerFizz.className='brew-fizz';
 beerFizz.setAttribute('aria-hidden','true');
-for(let k=0;k<48;k++){
+for(let k=0;!isWhisky && k<48;k++){
   const bubble=document.createElement('i');
   const side=k%2 ? 1 : -1;
   const peak=5+rand(k+13)*60;
@@ -79,7 +105,9 @@ function beerBuild(){
     page.className='brew-page';
     page.hidden=true;
     page.innerHTML='<article class="beer-card"><div class="beer-card-visual"><div class="brew-orbit"></div></div><div class="beer-info"><div class="eyebrow">Cheve</div><h3></h3><div class="beer-card-meta"></div><div class="brew-notes"></div><div class="portion-choices"></div></div></article>';
+    if(isWhisky)page.querySelector('.eyebrow').textContent=d.family==='american'?'American / World':d.family==='islay'?'Scotch Whisky':'Irish Whiskey';
     const orbit=page.querySelector('.brew-orbit');
+    if(isWhisky)orbit.dataset.id=d.id;
     const bottle=new Image(); bottle.className='brew-bottle'; bottle.draggable=false; bottle.fetchPriority=index===beerIndex?'high':'auto';
     bottle.alt=d.name;
     if(d.draft) bottle.classList.add('brew-draft');
@@ -89,11 +117,15 @@ function beerBuild(){
       const bit=document.createElement('span');
       bit.className='brew-bit';
       bit.style.cssText='left:'+x+'%;top:'+y+'%;width:'+size+'%;--rx:'+(50-x)*5+'%;--ry:'+(50-y)*5+'%;--tilt:'+(rand(index*17+k)*105-52)+'deg;--lag:'+(90+k*48)+'ms';
-      bit.append(img(a.src,'brew-fruit'));
+      if(isWhisky){
+        bit.style.setProperty('--from-x',(50-x)*100/size+'%');
+        bit.style.setProperty('--from-y',(50-y)*100/size+'%');
+        bit.dataset.src=a.src;
+      }else bit.append(img(a.src,'brew-fruit'));
       orbit.append(bit);
     });
     page.querySelector('h3').textContent=d.name;
-    page.querySelector('.beer-card-meta').textContent=[d.draft&&'De barril',d.abv&&d.abv+' Alc. Vol.',d.ibu&&'IBU '+d.ibu].filter(Boolean).join(' · ');
+    page.querySelector('.beer-card-meta').textContent=isWhisky?d.type:[d.draft&&'De barril',d.abv&&d.abv+' Alc. Vol.',d.ibu&&'IBU '+d.ibu].filter(Boolean).join(' · ');
     const notes=page.querySelector('.brew-notes');
     notes.textContent=d.aromas.map(a=>a.name).join(' · ');
     notes.title='Representación visual de notas aromáticas';
@@ -115,11 +147,12 @@ function beerBuild(){
     const dot=document.createElement('button');
     dot.className='beer-page-dot';
     dot.setAttribute('aria-label',d.name);
-    dot.onclick=()=>beerChoose(index);
+    dot.onclick=()=>beerChoose(beerDots.indexOf(dot));
     $('beerBrands').append(dot);
     beerDots.push(dot);
   });
-$('beerPrev').onclick=()=>beerChoose(beerIndex-1,-1);$('beerNext').onclick=()=>beerChoose(beerIndex+1,1);$('beerFilterCervezas').onclick=()=>beerSetFilter('cervezas');$('beerFilterTarros').onclick=()=>beerSetFilter('tarros');beerTarroData.forEach(d=>{const card=document.createElement('article');card.className='beer-tarro';const title=document.createElement('h3');title.textContent=d.name;const desc=document.createElement('p');desc.textContent=d.desc;const choices=document.createElement('div');choices.className='portion-choices';const price=document.createElement('div');price.className='beer-tarro-price';price.textContent='$'+d.prices[0]+' MXN';['325 ml','1 L'].forEach((size,j)=>{const b=document.createElement('button');b.className='portion'+(j===0?' active':'');b.setAttribute('aria-pressed',String(j===0));const l=document.createElement('span');l.textContent=size;const p=document.createElement('strong');p.textContent='$'+d.prices[j];b.append(l,p);b.onclick=()=>{choices.querySelectorAll('button').forEach((x,k)=>{x.classList.toggle('active',k===j);x.setAttribute('aria-pressed',String(k===j))});price.textContent='$'+d.prices[j]+' MXN'};choices.append(b)});const mug=new Image();mug.src=d.src;mug.alt=d.name;card.append(mug,title,desc,choices,price);$('beerTarros').append(card)});beerSetFilter('cervezas')}
+$('beerPrev').onclick=()=>beerChoose(beerIndex-1,-1);$('beerNext').onclick=()=>beerChoose(beerIndex+1,1);if(isWhisky){switchWhisky('whisky');return}
+$('beerFilterCervezas').onclick=()=>beerSetFilter('cervezas');$('beerFilterTarros').onclick=()=>beerSetFilter('tarros');beerTarroData.forEach(d=>{const card=document.createElement('article');card.className='beer-tarro';const title=document.createElement('h3');title.textContent=d.name;const desc=document.createElement('p');desc.textContent=d.desc;const choices=document.createElement('div');choices.className='portion-choices';const price=document.createElement('div');price.className='beer-tarro-price';price.textContent='$'+d.prices[0]+' MXN';['325 ml','1 L'].forEach((size,j)=>{const b=document.createElement('button');b.className='portion'+(j===0?' active':'');b.setAttribute('aria-pressed',String(j===0));const l=document.createElement('span');l.textContent=size;const p=document.createElement('strong');p.textContent='$'+d.prices[j];b.append(l,p);b.onclick=()=>{choices.querySelectorAll('button').forEach((x,k)=>{x.classList.toggle('active',k===j);x.setAttribute('aria-pressed',String(k===j))});price.textContent='$'+d.prices[j]+' MXN'};choices.append(b)});const mug=new Image();mug.src=d.src;mug.alt=d.name;card.append(mug,title,desc,choices,price);$('beerTarros').append(card)});beerSetFilter('cervezas')}
 const beerStage=$('beerStage');
 beerStage.addEventListener('pointerdown',e=>{
   if(e.button!==0||!e.isPrimary||e.target.closest('button,input,textarea,dialog'))return;
@@ -152,5 +185,11 @@ function releaseBeer(e){
 beerStage.addEventListener('pointerup',releaseBeer);
 beerStage.addEventListener('pointercancel',releaseBeer);
 $('beerStage').addEventListener('wheel',e=>{if(Math.abs(e.deltaY)<4)return;e.preventDefault();const now=performance.now();if(!beerSwipe&&(!beerWheelTime||now-beerWheelTime>470)){beerWheelTime=now;const dir=e.deltaY>0?1:-1;beerChoose(beerIndex+dir,dir)}},{passive:false});
-document.addEventListener('keydown',e=>{if(section!=='cervezas'||beerFilter!=='cervezas'||e.target.closest('input,textarea,dialog')||!$('categoryMenu').hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const dir=e.key==='ArrowDown'?1:-1;beerChoose(beerIndex+dir,dir)}});
+document.addEventListener('keydown',e=>{if(section!==category||(isWhisky?$('beerProducts').hidden:beerFilter!==category)||e.target.closest('input,textarea,dialog')||!$('categoryMenu').hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const dir=e.key==='ArrowDown'?1:-1;beerChoose(beerIndex+dir,dir)}});
 beerBuild();
+
+return {choose:beerChoose,draw:beerDraw,setFilter:beerSetFilter,groups:pages,
+ get index(){return catalog.indexOf(beerData[beerIndex])},get busy(){return beerBusy},get filter(){return beerFilter}};
+}
+const beerWheel=createDrinkWheel('cervezas',beerData);
+const {choose:beerChoose,setFilter:beerSetFilter,groups:beerGroups}=beerWheel;

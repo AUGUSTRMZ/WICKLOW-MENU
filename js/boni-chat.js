@@ -352,7 +352,7 @@
       const food=menu[selected];
       return presentationFor(food,portions.get(food?.name)??0);
     }
-    if(section==='whisky')return presentationFor(wData[wSelected]);
+    if(section==='whisky')return $('whiskyProducts').hidden?null:presentationFor(wData[whiskyWheel.index]);
   }
   function syncFocus(focus){
     state.focus=focus?.id||'';
@@ -593,7 +593,7 @@
 
   // The existing carousels remain the source for the product and presentation in view.
   const note=document.querySelector('#boniDishNote');
-  for(const destination of [document.querySelector('#foodMain .copy'),document.querySelector('#whiskyGallery .w-copy')]){
+  for(const destination of [document.querySelector('#foodMain .copy'),document.querySelector('#whiskyGallery')]){
     const fragment=note.content.cloneNode(true);
     fragment.querySelector('[data-boni-dish]').onclick=()=>{
       open('chat');

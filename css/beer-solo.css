@@ -1,5 +1,5 @@
 .brew-page{position:absolute;inset:0}
-.brew-page[hidden],#beerBrands [hidden],.brew-page .beer-card-visual:before,.brew-page .beer-card-visual:after{display:none}
+.brew-page[hidden],:is(#beerBrands,#whiskyBrands) [hidden],.brew-page .beer-card-visual:before,.brew-page .beer-card-visual:after{display:none}
 .brew-page .beer-card{display:grid;height:100%;grid-template-columns:42% 58%;grid-template-rows:1fr auto auto 1fr;justify-items:start;text-align:left;padding:0 0 0 2%}
 .beer-info{grid-area:2/1;min-width:0}
 .brew-page .beer-card h3{font:900 clamp(48px,min(6.3vw,9svh),106px)/.96 Georgia,serif;letter-spacing:-.055em;min-height:0;margin:20px 0 16px;color:#fff5dd}
@@ -18,10 +18,10 @@
 @keyframes brewBob{50%{transform:translateY(-1.6%) rotate(25deg)}}
 @keyframes brewDrift{from{transform:translate(-4%,6%) rotate(var(--tilt))}to{transform:translate(6%,-10%) rotate(calc(var(--tilt) + 23deg))}}
 @media(max-width:760px){
- #beerGallery #beerProducts{padding-top:0;display:block;flex:none}
- #beerGallery #beerStage{height:clamp(437px,calc(100svh - 307px),720px)}
- #beerNav{position:absolute;top:0;right:0;height:calc(100% - 191px);width:40px;gap:7px}
- #beerBrands{gap:6px}
+ :is(#beerGallery,#whiskyGallery) :is(#beerProducts,#whiskyProducts){padding-top:0;display:block;flex:none}
+ :is(#beerGallery,#whiskyGallery) :is(#beerStage,#whiskyStage){height:clamp(437px,calc(100svh - 307px),720px)}
+ :is(#beerNav,#whiskyNav){position:absolute;top:0;right:0;height:calc(100% - 191px);width:40px;gap:7px}
+ :is(#beerBrands,#whiskyBrands){gap:6px}
  .brew-page .beer-card{display:flex;align-items:center;text-align:center;padding:0 0 6px}
  .brew-page .beer-card-visual{width:calc(100% - 44px);margin-right:22px}
  .beer-info{width:100%}
@@ -36,9 +36,9 @@
 }
 @media(prefers-reduced-motion:reduce){.brew-page *, .brew-page .beer-card img{animation:none!important}}
 @media(max-width:760px) and (max-height:760px){
- #beerGallery #beerStage{height:clamp(325px,calc(100svh - 301px),460px)}
- #beerNav{height:calc(100% - 143px);gap:4px}
- #beerBrands{gap:3px}
+ :is(#beerGallery,#whiskyGallery) :is(#beerStage,#whiskyStage){height:clamp(325px,calc(100svh - 301px),460px)}
+ :is(#beerNav,#whiskyNav){height:calc(100% - 143px);gap:4px}
+ :is(#beerBrands,#whiskyBrands){gap:3px}
  .brew-page .beer-card h3{font-size:clamp(21px,6.4vw,30px);margin:2px 0 4px}
  .brew-notes{font-size:11px;margin:4px 0 6px}
  .brew-page .beer-card .carta-anotar{margin-top:5px;min-height:34px}
@@ -99,25 +99,25 @@
 @media(prefers-reduced-motion:reduce){.brew-page.is-center .beer-info{animation:none}}
 
 /* Mismo fondo de Échale al buche, fijo mientras gira la ruleta. */
-#beerStage .beer-triple-glow {
+:is(#beerStage,#whiskyStage) .beer-triple-glow {
   inset: 0 -2% 0 42%;
   isolation: isolate;
   container-type: size;
   background: radial-gradient(ellipse at 52% 49%, #b5bb5742, transparent 57%);
 }
-#beerStage .orbit {
+:is(#beerStage,#whiskyStage) .orbit {
   border-color: #e0c38a59;
 
 
 }
-#beerStage .orbit::after {border-color:#e0c38a29}
+:is(#beerStage,#whiskyStage) .orbit::after {border-color:#e0c38a29}
 @media(max-width:760px) {
-  #beerStage .beer-triple-glow {inset:0 12px 183px 0}
+  :is(#beerStage,#whiskyStage) .beer-triple-glow {inset:0 12px 183px 0}
 }
 @media(max-width:760px) and (max-height:760px) {
-  #beerStage .beer-triple-glow {bottom:148px}
+  :is(#beerStage,#whiskyStage) .beer-triple-glow {bottom:148px}
 }
-#beerStage .orbit {
+:is(#beerStage,#whiskyStage) .orbit {
   width:min(86cqw, 103cqh);
   height:min(103cqw, 94cqh);
   left:50%;
@@ -125,3 +125,127 @@
   translate:-50% -50%;
 }
 .brew-page .beer-card .brew-draft{rotate:-17deg;width:71%;left:14.5%;height:72%;top:14%}
+
+#whiskyGallery>.scene-filters {
+  flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
+  max-width:90%;touch-action:pan-x pan-y;
+}
+#whiskyGallery>.scene-filters::-webkit-scrollbar{display:none}
+#whiskyGallery .filter{flex:none}
+@media(max-width:760px){#whiskyGallery>.scene-filters{max-width:100%}}
+#whiskyGallery .brew-bottle{rotate:-5deg}
+#whiskyGallery .brew-notes:before{content:'Notas de cata'}
+#whiskyGallery .brew-bit{animation-name:whiskyPop}
+@keyframes whiskyPop{
+ from{transform:translate(var(--from-x),var(--from-y)) scale(.06) rotate(-90deg);opacity:0}
+ to{transform:none;opacity:1}
+}
+#whiskySoon{text-align:center;margin:auto;padding:50px 10px;color:#fff5dd}
+#whiskySoon h2{font:600 clamp(28px,4vw,60px)/1.1 Georgia,serif}
+#whiskySoon p{color:#ffda8a;margin:20px auto}
+@media(max-width:760px){
+ #whiskyGallery .brew-notes:before{content:'Notas de cata · '}
+
+}
+@media(min-width:761px){
+
+}
+
+#whiskyGallery:has(#whiskyProducts[hidden]) .boni-dish-note{display:none}
+#whiskyGallery>.boni-dish-note{margin:0;position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:94%;z-index:4;background:#202022}
+#whiskyGallery>.scene-filters{flex-wrap:nowrap;justify-content:safe center}
+#whiskyGallery .brew-bottle.boni-found{filter:drop-shadow(0 0 14px #f1c471b8)}
+
+.ambience{position:absolute;inset:-10%;width:120%;height:120%;pointer-events:none}
+.shine{pointer-events:none;display:block;position:absolute;z-index:3;width:50%;height:88%;left:25%;top:6%;rotate:-5deg;animation:brewBob 5s ease-in-out infinite;transform:rotate(25deg);mask:var(--mask) center/contain no-repeat;-webkit-mask:var(--mask) center/contain no-repeat;mix-blend-mode:screen;overflow:hidden}
+.shine[hidden]{display:none}
+.shine:after{content:"";position:absolute;inset:-10% -20%;background:linear-gradient(105deg,transparent 31%,#ffdd9940 44%,#fff3cbce 48%,#fff6e760 49%,transparent 57%);animation:whiskyFlash 6s linear infinite}
+@keyframes whiskyFlash{0%{transform:translateX(-75%)}24%,100%{transform:translateX(75%)}}
+
+html:has(#whiskyGallery:not([hidden])),body:has(#whiskyGallery:not([hidden])){background:#101011}
+.app:has(#whiskyGallery:not([hidden])){
+ background:radial-gradient(ellipse at 71% 48%,#303031 0%,#202022 35%,#161617 66%,#0e0e0f 100%);
+}
+.app:has(#whiskyGallery:not([hidden])) .original-topbar{background:#121213}
+.app:has(#whiskyGallery:not([hidden])) #categoryStrip .cat-tab:not(.active),
+#whiskyGallery .filter:not(.active){background:#212123aa;color:#eee6d5}
+#whiskyGallery #whiskyStage .beer-triple-glow{background:radial-gradient(ellipse at center,#e9b96612,transparent 64%)}
+#whiskyGallery .brew-page:not(.is-center) .shine{display:none}
+#whiskyGallery .shine{pointer-events:none}
+@media(max-width:760px){
+ .app:has(#whiskyGallery:not([hidden])){background:radial-gradient(ellipse at 50% 44%,#2a2a2b,#171718 54%,#0e0e0f)}
+}
+@media(prefers-reduced-motion:reduce){#whiskyGallery .shine{display:none}}
+
+/* Ajuste común de las dos ruletas. La altura de la imagen no depende del texto. */
+:is(#beerGallery,#whiskyGallery) .beer-nav{align-self:stretch}
+@media(max-width:760px){
+ .brew-page .beer-card{justify-content:flex-start}
+ .brew-page .beer-card-visual{flex:0 0 calc(100% - 191px)}
+ .brew-page .beer-card .beer-info{flex:none}
+ .brew-page .beer-card .carta-anotar{flex:none}
+}
+@media(max-width:760px) and (max-height:760px){
+ .brew-page .beer-card-visual{flex-basis:calc(100% - 155px)}
+}
+#whiskyGallery .brew-bottle{object-fit:cover}
+#whiskyGallery .shine{-webkit-mask-size:cover;mask-size:cover}
+#whiskyGallery :is(.brew-bottle,.shine){scale:var(--fit,1)}
+#whiskyGallery .brew-orbit[data-id="bushmills-10"]{--fit:1.0240000}
+#whiskyGallery .brew-orbit[data-id="bushmills-12"]{--fit:1.0172185}
+#whiskyGallery .brew-orbit[data-id="bushmills-16"]{--fit:1.0329523}
+#whiskyGallery .brew-orbit[data-id="ha-penny"]{--fit:1.0477490}
+#whiskyGallery .brew-orbit[data-id="jameson-black-barrel"]{--fit:1.0260521}
+#whiskyGallery .brew-orbit[data-id="jameson-triple-triple"]{--fit:1.0336474}
+#whiskyGallery .brew-orbit[data-id="jameson"]{--fit:1.0185676}
+#whiskyGallery .brew-orbit[data-id="paddy"]{--fit:1.0260521}
+#whiskyGallery .brew-orbit[data-id="proper-no-twelve"]{--fit:1.0185676}
+#whiskyGallery .brew-orbit[data-id="the-pogues-blend"]{--fit:1.0350404}
+#whiskyGallery .brew-orbit[data-id="tullamore-dew"]{--fit:1.0226365}
+
+#whiskyGallery .brew-orbit[data-id="ardbeg-10"]{--fit:1.0185676}
+#whiskyGallery .brew-orbit[data-id="bowmore-12"]{--fit:1.0111916}
+#whiskyGallery .brew-orbit[data-id="caol-ila-12"]{--fit:1.0205980}
+#whiskyGallery .brew-orbit[data-id="smokehead-original"]{--fit:1.0240000}
+#whiskyGallery .brew-orbit[data-id="highland-park-12"]{--fit:1.0125247}
+#whiskyGallery .brew-orbit[data-id="jura-10"]{--fit:1.0178926}
+#whiskyGallery .brew-orbit[data-id="talisker-10"]{--fit:1.0205980}
+#whiskyGallery .brew-orbit[data-id="springbank-10"]{--fit:1.0288011}
+#whiskyGallery .brew-orbit[data-id="jim-beam-bourbon"]{--fit:1.0240000}
+#whiskyGallery .brew-orbit[data-id="makers-mark"]{--fit:1.0294906}
+#whiskyGallery .brew-orbit[data-id="wild-turkey"]{--fit:1.0212766}
+#whiskyGallery .brew-orbit[data-id="blantons"]{--fit:1.0294906}
+#whiskyGallery .brew-orbit[data-id="woodford-reserve"]{--fit:1.0336474}
+#whiskyGallery .brew-orbit[data-id="jack-daniels"]{--fit:1.0172185}
+#whiskyGallery .brew-orbit[data-id="jack-daniels-honey"]{--fit:1.0199203}
+#whiskyGallery .brew-orbit[data-id="george-dickel"]{--fit:1.0267380}
+#whiskyGallery .brew-orbit[data-id="tincup"]{--fit:1.0172185}
+#whiskyGallery .brew-orbit[data-id="yellow-rose"]{--fit:1.0138614}
+#whiskyGallery .brew-orbit[data-id="akashi-black"]{--fit:1.0192435}
+#whiskyGallery .brew-orbit[data-id="akashi-red"]{--fit:1.0357384}
+#whiskyGallery .brew-orbit[data-id="nikka-coffey-grain"]{--fit:1.0219561}
+#whiskyGallery .brew-orbit[data-id="the-chita"]{--fit:1.0260521}
+#whiskyGallery .brew-orbit[data-id="toki"]{--fit:1.0267380}
+#whiskyGallery .brew-orbit[data-id="nobushi"]{--fit:1.0125247}
+#whiskyGallery .brew-orbit[data-id="kavalan"]{--fit:1.0427699}
+#whiskyGallery .brew-orbit[data-id="mackmyra"]{--fit:1.0240000}
+#whiskyGallery .brew-orbit[data-id="templeton-rye"]{--fit:1.0470348}
+#whiskyGallery .brew-orbit[data-id="grand-grizzly-rye"]{--fit:1.0260521}
+#whiskyGallery .brew-orbit[data-id="dyc-10"]{--fit:1.0131926}
+#whiskyGallery .brew-orbit[data-id="el-buscador-obstinado"]{--fit:1.0145310}
+#whiskyGallery .brew-orbit[data-id="gouden-carolus-single-malt"]{--fit:1.0192435}
+/* Dejar libre la barra flotante de Boni y Mi pedido. */
+#whiskyGallery>.boni-dish-note{bottom:24px;left:6.5vw;transform:none;width:30vw;max-width:300px;padding:3px 10px}
+#whiskyGallery>.boni-dish-note img{width:36px;height:49px}
+#whiskyGallery>.boni-dish-note p{font-size:14px;margin:0}
+#whiskyGallery>.boni-dish-note button{min-height:30px}
+@media(max-width:1000px){
+ #whiskyGallery>.boni-dish-note{bottom:36px;left:50%;transform:translateX(-50%);width:94%}
+ #whiskyGallery>.boni-dish-note p{display:none}
+ #whiskyGallery>.boni-dish-note img{height:34px}
+ #whiskyGallery>.boni-dish-note{max-width:238px;justify-content:center}
+}
+@media(max-width:760px){
+ #whiskyGallery>.boni-dish-note{top:auto;bottom:auto;position:relative;left:auto;transform:none;margin:6px auto 0}
+ #whiskyGallery{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+}

@@ -65,10 +65,10 @@
       }
       beerSetFilter('cervezas');
       const index=beerData.findIndex(row=>row.name===item.name);
-      if (index<0||!(await settle(()=>beerBusy,token)))return null;
+      if (index<0||!(await settle(()=>beerWheel.busy,token)))return null;
       const group=index;
       beerChoose(group);
-      if (!(await settle(()=>beerBusy,token)))return null;
+      if (!(await settle(()=>beerWheel.busy,token)))return null;
       const card=beerGroups[group]?.querySelector('.beer-card');
       if (!card)return null;
       choosePortion(card,item);
@@ -78,8 +78,8 @@
     if (whisky>=0) {
       selectSection('whisky');
       wChoose(whisky);
-      if (!(await settle(()=>!!wRaf,token)))return null;
-      return {target:wNodes[whisky].querySelector('.w-bottle'),anchor:document.querySelector('#wRoom')};
+      if (!(await settle(()=>whiskyWheel.busy,token)))return null;
+      return {target:whiskyWheel.groups[whisky].querySelector('.brew-bottle'),anchor:document.querySelector('#whiskyStage')};
     }
     return null;
   }
@@ -202,9 +202,9 @@
   guide.addEventListener('keydown',event=>{if(event.key.startsWith('Arrow'))event.stopPropagation()});
   window.addEventListener('scroll',followViewport,{passive:true});
   window.addEventListener('resize',followViewport);
-  const controls='.category-strip button,#foodFilters button,#stage,#wRoom,#beerStage,.beer-filters,.beer-nav,.portion-choices,#brandHome,#openMenu';
+  const controls='.category-strip button,#foodFilters button,#stage,#whiskyStage,#beerStage,.beer-filters,.beer-nav,.portion-choices,#brandHome,#openMenu';
   document.addEventListener('pointerdown',event=>{if(event.target.closest(controls))clear()},{passive:true});
-  document.addEventListener('wheel',event=>{if(event.target.closest('#stage,#wRoom,#beerStage'))clear()},{passive:true});
+  document.addEventListener('wheel',event=>{if(event.target.closest('#stage,#whiskyStage,#beerStage'))clear()},{passive:true});
   document.addEventListener('keydown',event=>{
     if (event.key==='Escape'&&!guide.hidden){dismiss.click();return}
     if (current&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)&&!event.target.closest('#boniChat,#boniGuide'))clear();
