@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const {byId,label,plan,presentationFor,response}=BoniCarta;
+  const {byId,label,plan,presentationFor,response,alcoholNotice,orderRequest,presentationKey,looksLikeOrder,canInterpretOrder}=BoniCarta;
   const portrait='assets/boni/rotulo-inicio.png';
   const notePortrait='assets/boni/rotulo-libreta-abierta.png';
   const dialog=document.querySelector('#boniChat');
@@ -25,8 +25,21 @@
   const order=new Map();
   const pendingGold=new Set();
   let orderCount=0, goldRevision=0;
-  const state={lines:[],recent:[],max:null,soft:false,group:'',focus:''};
+  const state={lines:[],recent:[],max:null,soft:false,group:'',focus:'',starterOffset:Math.floor(Math.random()*1000)};
   let assistant=true, pending=false, lastFocus='', quiz=null;
+  let sentLines=[];
+  let visitRevision=0;
+  let offeredControl=null;
+  let pendingOrder=null;
+  let pendingReview=null;
+  let offeredMeal=[];
+  let batchAdded=false;
+  const intentQuery=new Map(Object.entries({
+    recomendar:'Qué me recomiendas', entrada:'Una entrada', plato:'Algo para cenar',
+    bebida:'Una bebida', cerveza:'Una cerveza', whisky:'Un whisky', postre:'Un postre',
+    complemento:'Qué acompaña mi pedido', sin_alcohol:'Una bebida sin alcohol',
+    poca_hambre:'Algo ligero', otra:'Otra idea'
+  }));
   let presentation=null, chatDelivery=null;
   let returnToMenu=false;
   const money=value=>'$'+value.toLocaleString('es-MX')+' MXN';
@@ -99,9 +112,97 @@
     pendingGold.add(coin);
     showBook(true);
     noteStatus.textContent='Anoté '+label(item)+' en tu libreta.';
-    return ()=>{
-      if(pendingGold.delete(coin))paintGold(true);
+    return (animate=true)=>{
+      if(pendingGold.delete(coin))paintGold(animate);
     };
+  }
+  function addBatch(lines){
+    const updated=new Map(order);
+    const additions=new Map();
+    for(const {item,qty} of lines){
+      updated.set(item.id,(updated.get(item.id)||0)+qty);
+      additions.set(item.id,(additions.get(item.id)||0)+qty);
+    }
+    if(updated.size>30||[...updated.values()].some(qty=>qty>20)){
+      say('Mi pedido admite hasta 30 presentaciones y 20 unidades por presentación. Ajusta las cantidades antes de anotar.');
+      return false;
+    }
+    for(const [id,qty] of updated)order.set(id,qty);
+    showBook(true);
+    paintGold(true);
+    const summary=[...additions].map(([id,qty])=>qty+' × '+label(byId.get(id))).join('; ');
+    const confirmation='Anoté en Mi pedido: '+summary+'.';
+    const notice=lines.map(({item})=>alcoholNotice(item)).find(Boolean);
+    say(confirmation,[],{notice});
+    noteStatus.textContent=confirmation;
+    batchAdded=true;
+    return true;
+  }
+  function clearPendingReview(){
+    if(pendingReview)pendingReview.controls.forEach(control=>{control.disabled=true});
+    pendingReview=null;
+  }
+  function confirmPendingReview(){
+    if(!pendingReview)return;
+    if(addBatch(pendingReview.lines))clearPendingReview();
+  }
+  function reviewOrder(lines){
+    const summary=lines.map(({item,qty})=>qty+' × '+label(item)).join('; ');
+    const total=lines.reduce((value,{item,qty})=>value+item.price*qty,0);
+    const box=say('Entendí: '+summary+'. Total '+money(total)+'. ¿Lo anoto?',[],{notice:lines.map(({item})=>alcoholNotice(item)).find(Boolean)});
+    const actions=node('div');
+    actions.className='boni-variant-options';
+    const confirm=button('Anotar pedido',()=>{if(pendingReview===review)confirmPendingReview()});
+    const cancel=button('Cancelar',()=>{
+      if(pendingReview!==review)return;
+      clearPendingReview();
+      say('Cancelé esta propuesta.');
+    });
+    const controls=[confirm,cancel];
+    const review={lines,controls};
+    for(const control of controls)control.className='boni-text-action';
+    actions.append(...controls);
+    box.append(actions);
+    clearPendingReview();
+    pendingReview=review;
+  }
+  function continueOrder(lines,review=false){
+    if(!lines.length)return;
+    const unresolved=lines.find(line=>line.options.length>1);
+    if(!unresolved){
+      pendingOrder=null;
+      const selected=lines.map(({qty,options})=>({qty,item:options[0]}));
+      return review ? reviewOrder(selected) : addBatch(selected);
+    }
+    const suggested=unresolved.family==='Hamburguesa' ? unresolved.options[0] : null;
+    const prompt=suggested
+      ? 'Para las '+unresolved.qty+' hamburguesas, te propongo '+suggested.name+' ($'+suggested.price+' MXN c/u). Confírmame si quieres esa o elige otra.'
+      : unresolved.family ? '¿Qué tipo de '+unresolved.family+' quieres para las '+unresolved.qty+'? Esta parte sigue pendiente.'
+      : '¿Qué presentación quieres para '+unresolved.qty+' × '+unresolved.options[0].name+'? Voy a anotar el pedido cuando esté completo.';
+    const question=say(prompt);
+    const buttons=unresolved.options.map(item=>{
+      const control=button(unresolved.family ? label(item) : item.size||label(item),()=>resolveOrder(item));
+      control.className='boni-text-action';
+      return control;
+    });
+    const options=node('div');
+    options.className='boni-variant-options';
+    options.append(...buttons);
+    question.append(options);
+    pendingOrder={lines,unresolved,buttons,suggested,review};
+  }
+  function clearPendingOrder(){
+    pendingOrder?.buttons.forEach(control=>{control.disabled=true});
+    pendingOrder=null;
+  }
+  function resolveOrder(item){
+    if(!pendingOrder?.unresolved.options.includes(item))return;
+    const {lines,unresolved,review}=pendingOrder;
+    const directFamily=unresolved.family&&!review;
+    if(directFamily&&!addBatch([{item,qty:unresolved.qty}]))return;
+    clearPendingOrder();
+    continueOrder(directFamily ? lines.filter(line=>line!==unresolved)
+      : lines.map(line=>line===unresolved ? {...line,options:[item]} : line),review);
   }
   function setView(view,fromMenu=false){
     const showingOrder=view==='book';
@@ -158,6 +259,7 @@
     copy.append(node('strong',label(item)),node('p',money(item.price)));
     let annotated=false;
     const control=button('Anotar',()=>annotate(true));
+    control.dataset.boniAccept='';
     control.setAttribute('aria-label','Anotar '+label(item)+' por '+money(item.price));
     function compact(){
       media.hidden=true;
@@ -166,7 +268,9 @@
       if(chatDelivery===gesture)chatDelivery=null;
     }
     function annotate(animate){
+      if(annotated||card.dataset.annotated==='true')return;
       annotated=true;
+      card.dataset.annotated='true';
       const deposit=add(item);
       if(document.activeElement===control)locate.focus({preventScroll:true});
       const status=node('span','Anotado');
@@ -189,7 +293,7 @@
     const locate=button('Ver en la carta',()=>{
       dialog.close();
       WicklowEnCarta.show(item,{
-        alreadyAdded:annotated,
+        alreadyAdded:annotated||card.dataset.annotated==='true',
         add:()=>annotate(false),
         returnToBoni:()=>open('chat',true),
         unavailable:()=>{
@@ -215,6 +319,11 @@
       body.append(marker);
     }
     body.append(node('p',text));
+    if(options.notice){
+      const notice=node('p',options.notice);
+      notice.className='boni-notice';
+      body.append(notice);
+    }
     const presenting=options.alternative&&!chatDelivery&&!reduceMotion.matches&&dialog.open&&!conversation.hidden;
     choices.forEach(item=>body.append(recommendationCard(item,presenting)));
     if(options.alternative){
@@ -249,7 +358,6 @@
     state.focus=focus?.id||'';
     if(state.focus!==lastFocus){
       lastFocus=state.focus;
-      state.recent=[];
       state.group='';
     }
     const current=dialog.querySelector('.boni-current');
@@ -267,41 +375,180 @@
   async function ask(text){
     if(!text || pending)return;
     say(text,[],{user:true});
-    const next=plan(text,state);
-    if(next.text){say(next.text,next.choices);return}
-    let chosen=next.choices[0];
-    let channel='Carta';
-    const context={group:next.group,base:next.base,soft:state.soft};
-    const showRecommendation=()=>{
-      say(response(chosen,context),[chosen],{alternative:true,source:channel});
-      state.recent=[...state.recent,chosen.id].slice(-6);
-    };
-    if(!assistant||location.protocol==='file:'||next.choices.length===1){showRecommendation();return}
-    pending=true;
-    dialog.setAttribute('aria-busy','true');
-    const send=form.querySelector('button');
-    send.disabled=true;
-    const waiting=say('Déjame ver qué queda bien con tu elección.');
-    try{
-      const r=await fetch('/api/boni',{
-        method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(3600),
-        body:JSON.stringify({options:next.choices.map(item=>item.id),order:state.lines,focus:next.base})
+    const reply=text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+    const requested=orderRequest(text,state);
+    if(pendingReview){
+      if(requested?.reference||/^(?:si|va|dale|confirmo|correcto)(?: por favor)?$/.test(reply)){
+        confirmPendingReview();
+        return;
+      }
+      if(/^(?:no|cancela|cancelar|olvidalo)$/.test(reply)){
+        clearPendingReview();
+        say('Cancelé esta propuesta.');
+        return;
+      }
+      if(requested||looksLikeOrder(text))clearPendingReview();
+      else{
+        say('La propuesta sigue pendiente. Puedes decir «anótalo», «cancela» o escribir el pedido corregido.');
+        return;
+      }
+    }
+    if(pendingOrder&&(!requested||requested.reference)){
+      const {unresolved,suggested}=pendingOrder;
+      const selection=presentationKey(text).replace(/^(?:si|va|dale)\s+(?:quiero\s+)?/,'').replace(/^(?:de|la|el|las|los|esa|ese)\s+/,'');
+      const confirmSuggested=suggested&&(requested?.reference||/^(?:si|va|dale)(?: (?:esa|ese|esas|esos)(?: hamburguesas?)?| por favor)?$/.test(reply));
+      const item=confirmSuggested ? suggested : unresolved.options.find(variant=>{
+        if(!unresolved.family)return presentationKey(variant.size)===selection;
+        const name=presentationKey(variant.name);
+        return selection===name||selection===name.slice(unresolved.family.length+1);
       });
-      if(r.ok){
-        const result=await r.json();
-        const suggestion=next.choices.find(item=>item.id===result.id);
+      if(item)resolveOrder(item);
+      else if(/^(?:cancela|cancelar|olvidalo)$/.test(reply)){
+        clearPendingOrder();
+        say('Cancelé la anotación pendiente.');
+      }else{
+        const options=unresolved.options.map(i=>unresolved.family ? i.name : i.size);
+        say('Para seguir, elige '+options.join(' o ')+'. También puedes escribir «cancela».');
+      }
+      return;
+    }
+    const useModel=assistant&&location.protocol!=='file:';
+    const needsOrderModel=useModel&&looksLikeOrder(text)&&(!requested||requested.interpret);
+    if(requested&&!needsOrderModel){
+      if(!requested.reference){
+        clearPendingOrder();
+        const offeredId=offeredControl?.id;
+        offeredControl=null;
+        offeredMeal=[];
+        batchAdded=false;
+        if(requested.error){say(requested.error);return}
+        continueOrder(requested.lines.map(line=>{
+          const offered=line.options.find(item=>item.id===offeredId);
+          return offered ? {...line,options:[offered]} : line;
+        }));
+      }else if(offeredMeal.length){
+        const remaining=offeredMeal.filter(entry=>!entry.card.dataset.annotated);
+        if(!remaining.length)say('Ya está anotado en Mi pedido.');
+        else if(addBatch(remaining.map(({item})=>({item,qty:1})))){
+          for(const entry of remaining){
+            entry.card.dataset.annotated='true';
+            entry.card.querySelector('[data-boni-accept]')?.replaceWith(node('span','Anotado'));
+          }
+        }
+      }else if(batchAdded||offeredControl?.card.dataset.annotated){
+        say('Ya está anotado en Mi pedido.');
+      }else if(offeredControl?.control?.isConnected){
+        offeredControl.control.click();
+        say('Listo, quedó anotado en Mi pedido.');
+      }else{
+        say('Elige Anotar en la ficha del platillo que quieras agregar.');
+      }
+      return;
+    }
+    if(/^(?:otra idea|otra opcion|algo distinto|esa no|ese no)\b/.test(reply)){
+      offeredControl=null;
+      offeredMeal=[];
+    }
+    const products=[...new Set([...sentLines,...order.keys()])];
+    const currentVisit=visitRevision;
+    state.lines=products;
+    const proposal={...state};
+    let next=plan(text,proposal);
+    let channel='Carta';
+    const fromModel=async body=>{
+      try{
+        const r=await fetch('/api/boni',{
+          method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(body.task==='order'?7200:3600),
+          body:JSON.stringify({...body,order:products})
+        });
+        return r.ok ? await r.json() : null;
+      }catch{return null}
+    };
+    const needsModel=useModel&&(needsOrderModel||next.interpret||next.choices?.length>1&&!next.text);
+    const send=form.querySelector('button');
+    let waiting;
+    if(needsModel){
+      pending=true;
+      dialog.setAttribute('aria-busy','true');
+      send.disabled=true;
+      waiting=say('Déjame revisar la carta.');
+    }
+    try{
+      let intent;
+      if(!needsOrderModel&&useModel&&next.interpret){
+        intent=await fromModel({task:'interpret',message:text.slice(0,300),group:state.group});
+        if(currentVisit!==visitRevision)return;
+      }
+      if(needsOrderModel||(intent?.intent==='pedido'&&canInterpretOrder(text))){
+        const result=await fromModel({task:'order',message:text.slice(0,300),soft:state.soft,max:state.max});
+        if(currentVisit!==visitRevision)return;
+        waiting?.closest('article')?.remove();
+        const lines=Array.isArray(result?.lines) ? result.lines.map(({qty,ids,family})=>({
+          qty,options:Array.isArray(ids) ? ids.map(id=>byId.get(id)).filter(Boolean) : [],family
+        })) : [];
+        if(!lines.length||lines.some(line=>!line.options.length||!Number.isInteger(line.qty)||line.qty<1||line.qty>20)){
+          say(requested?.error||'No pude identificar el pedido completo. Dime cuántos quieres y qué productos de la carta elegiste.');
+          return;
+        }
+        offeredControl=null;
+        offeredMeal=[];
+        batchAdded=false;
+        continueOrder(lines,true);
+        return;
+      }
+      if(useModel&&next.interpret){
+        const query=intentQuery.get(intent?.intent);
+        if(query){
+          const revised={...state};
+          next=plan(query,revised);
+          Object.assign(proposal,revised);
+          if(intent.source==='IA local'||intent.source==='IA')channel=intent.source;
+        }else if(intent?.intent==='sin_recomendacion'){
+          next={text:'Puedo ayudarte a elegir algo de la carta o buscar un complemento para tu pedido.'};
+        }
+      }
+      Object.assign(state,proposal);
+      waiting?.closest('article')?.remove();
+      if(next.meal){
+        offeredControl=null;
+        batchAdded=false;
+        const suffix=next.choices.length ? ' ¿Se te antoja? ¿Lo anoto? También puedes elegir cada ficha.' : '';
+        const summary=say(next.text+suffix,next.choices,{notice:next.choices.map(alcoholNotice).find(Boolean)});
+        const cards=summary.querySelectorAll('.boni-product');
+        offeredMeal=next.choices.map((item,index)=>({item,card:cards[index]}));
+        return;
+      }
+      if(next.text){say(next.text,next.choices);return}
+      let chosen=next.choices[0];
+      if(useModel&&next.choices.length>1){
+        const result=await fromModel({
+          options:next.choices.map(item=>item.id),focus:next.base,
+          previous:state.recent,smallBite:next.smallBite
+        });
+        if(currentVisit!==visitRevision)return;
+        const suggestion=next.choices.find(item=>item.id===result?.id);
         if(suggestion){
           chosen=suggestion;
           if(result.source==='IA local'||result.source==='IA')channel=result.source;
         }
       }
-    }catch{/* La recomendación de la carta sigue disponible. */}
+      const replyContext={...next,soft:state.soft};
+      if(next.thirstNote)replyContext.base=null;
+      const message=[response(chosen,replyContext),next.thirstNote,'¿Se te antoja? ¿Lo anoto?'].filter(Boolean).join(' ');
+      const suggestion=say(message,[chosen],{alternative:true,source:channel,notice:alcoholNotice(chosen)});
+      const control=suggestion.querySelector('[data-boni-accept]');
+      offeredControl={id:chosen.id,control,card:control.closest('.boni-product')};
+      offeredMeal=[];
+      batchAdded=false;
+      state.recent=[...state.recent,chosen.id].slice(-6);
+    }
     finally{
-      waiting.closest('article')?.remove();
-      pending=false;
-      send.disabled=false;
-      dialog.removeAttribute('aria-busy');
-      showRecommendation();
+      if(needsModel){
+        waiting.closest('article')?.remove();
+        pending=false;
+        send.disabled=false;
+        dialog.removeAttribute('aria-busy');
+      }
     }
   }
   for(const control of dialog.querySelectorAll('[data-mode]')){
@@ -356,6 +603,21 @@
     destination.append(fragment);
   }
   globalThis.WicklowLibreta={
+    setSentProducts:(ids,{newVisit=false}={})=>{
+      sentLines=ids.filter(id=>byId.has(id));
+      if(newVisit){
+        visitRevision++;
+        offeredControl=null;
+        clearPendingOrder();
+        clearPendingReview();
+        offeredMeal=[];
+        batchAdded=false;
+        Object.assign(state,{max:null,soft:false,group:'',recent:[],starterProfile:null});
+        stopChatGestures();
+        log.replaceChildren();
+        say('¡Qué gusto verte! ¿Buscas algo para compartir o un complemento para tu pedido?');
+      }
+    },
     lines:()=>[...order].map(([id,qty])=>({id,qty})),
     add:id=>{
       const item=byId.get(id);

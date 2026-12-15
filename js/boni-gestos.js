@@ -4,6 +4,7 @@
     presenta:{frames:30,ms:1210,file:'assets/boni/rotulo-presenta.webp'},
     anota:{frames:8,ms:1840,file:'assets/boni/rotulo-anota.png',sequence:[0,1,2,3,4,5,4,5,4,5,6,7,7]},
     anotaBreve:{frames:8,ms:940,file:'assets/boni/rotulo-anota.png',sequence:[2,3,4,5,6,7]},
+    toque:{frames:8,ms:290,file:'assets/boni/rotulo-anota.png',sequence:[6,7,7,6]},
     plato:{frames:12,ms:1550,file:'assets/boni/rotulo-servicio.png',sequence:[0,0,1,2,1,2,1,2,3,3,3]},
     bebida:{frames:12,ms:1550,file:'assets/boni/rotulo-servicio.png',sequence:[4,4,5,6,5,6,5,6,7,7,7]},
     regresa:{frames:12,ms:1120,file:'assets/boni/rotulo-servicio.png',sequence:[8,9,8,9,8,9,10,11,11,11]},
@@ -37,6 +38,7 @@
     if(activeDelivery===delivery)activeDelivery=null;
     delivery?.motion?.cancel();
     delivery?.pickup?.cancel();
+    delivery?.effect?.remove();
     stopClip(stage);
   }
   async function play(stage,name,onStart,pace=1){
@@ -91,34 +93,75 @@
       {translate:dx+'px '+dy+'px',scale,opacity:0}
     ],{duration,easing:'cubic-bezier(.31,.08,.32,1)',fill:'forwards'});
   }
-  function dockRoute(stage,motion,measureDock){
-    const dock=measureDock?.();
-    if(!dock?.width)return null;
-    const departure=stage.getBoundingClientRect();
-    motion?.cancel();
-    const base=stage.getBoundingClientRect();
-    if(!base.width)return null;
-    // Use the same point near the feet as the stage's transform origin.
-    const origin=rect=>({x:rect.left+rect.width*.5,y:rect.top+rect.height*.91});
-    const from=origin(departure);
-    const atRest=origin(base);
-    const to={x:dock.left+dock.width*.5,y:dock.top+dock.height*.08};
-    const facing=to.x>=from.x?'-1 1':'1 1';
-    const pose=(point,size,opacity=1)=>({
-      translate:(point.x-atRest.x)+'px '+(point.y-atRest.y)+'px',
-      transform:'scale('+size+')',scale:facing,opacity
-    });
-    const start=pose(from,departure.width/base.width);
-    const midway={x:from.x+(to.x-from.x)*.63,y:from.y+(to.y-from.y)*.58-16};
-    const end=pose(to,.49);
-    return {end,frames:[
-      {...start,opacity:0},
-      {...start,offset:.12,easing:'cubic-bezier(.2,.56,.4,1)'},
-      {...pose(midway,.37),offset:.64,easing:'ease-out'},
-      end
-    ]};
+  function castSpark(contact,product,cauldron,stage,action){
+    const image=contact.getBoundingClientRect();
+    const pot=cauldron.getBoundingClientRect();
+    const actor=stage.getBoundingClientRect();
+    if(!image.width||!pot.width||!actor.width)return;
+    const facingRight=actor.left+actor.width/2<image.left+image.width/2;
+    const x=image.left+image.width*(facingRight ? .045 : .955);
+    const y=Math.max(image.top+image.height*.14,Math.min(image.bottom-image.height*.14,actor.top+actor.height*.38));
+    const dx=pot.left+pot.width/2-x;
+    const dy=pot.top+pot.height*.39-y;
+    const trail=document.createElement('span');
+    trail.className='boni-magic-flight';
+    trail.setAttribute('aria-hidden','true');
+    trail.style.left=x+'px';
+    trail.style.top=y+'px';
+    const spark=document.createElement('span');
+    spark.className='boni-magic-spark';
+    const coin=document.createElement('span');
+    coin.className='boni-magic-coin';
+    trail.append(spark,coin);
+    document.body.append(trail);
+    action.effect=trail;
+    const move=(x,y)=>'translate('+x+'px,'+y+'px)';
+    const duration=870;
+    const timing={duration,fill:'both'};
+    spark.animate([
+      {scale:.22,opacity:0},{scale:1.7,opacity:1,offset:.13},
+      {scale:.55,opacity:1,offset:.69},{scale:.24,opacity:0,offset:.79},
+      {scale:0,opacity:0}
+    ],timing);
+    coin.animate([
+      {opacity:0,transform:'rotateY(75deg)'},{opacity:0,offset:.68},
+      {opacity:1,transform:'rotateY(0deg)',offset:.82},{opacity:1,offset:.91},
+      {opacity:0,transform:'rotateY(-45deg)'}
+    ],timing);
+    action.pickup=product?.animate([
+      {opacity:1,filter:'brightness(1)'},
+      {opacity:1,filter:'brightness(1.65)',offset:.23},
+      {opacity:0,filter:'brightness(1.35)'}
+    ],{duration:270,fill:'forwards'});
+    action.motion=trail.animate([
+      {transform:move(0,0)},
+      {transform:move(0,0),offset:.14,easing:'ease-in'},
+      {transform:move(dx*.35,dy*.32-54),offset:.47,easing:'ease-out'},
+      {transform:move(dx,dy-13),offset:.78,easing:'ease-in'},
+      {transform:move(dx,dy)}
+    ],timing);
   }
-  async function deliver(stage,group,onReturn,product,measureDock){
+  async function enchant(stage,contact,product,cauldron,deposit){
+    if(activeDelivery&&activeDelivery.stage!==stage)stop(activeDelivery.stage);
+    stop(stage);
+    const action={stage};
+    deliveries.set(stage,action);
+    activeDelivery=action;
+    const active=()=>deliveries.get(stage)===action&&stage.isConnected;
+    stage.querySelector('img').src='assets/boni/rotulo-libreta-abierta.png';
+    try{
+      const clip=deliveryCount++%2===1?'anotaBreve':'anota';
+      if(!await play(stage,clip)||!active())return;
+      if(!contact.isConnected)return;
+      await play(stage,'toque',()=>castSpark(contact,product,cauldron,stage,action));
+      if(!active())return;
+      await action.motion?.finished.catch(()=>{});
+    }finally{
+      if(deliveries.get(stage)===action)stop(stage);
+      deposit(false);
+    }
+  }
+  async function deliver(stage,group,onReturn,product){
     if(activeDelivery&&activeDelivery.stage!==stage)stop(activeDelivery.stage);
     stop(stage);
     const pose=stage.querySelector('img');
@@ -167,25 +210,14 @@
         {transform:away,opacity:0}
       ],ms),pace)||!active())return;
       pose.src='assets/boni/rotulo-regreso.png';
-      let route=null;
-      const returnPace=measureDock?Math.max(.82,pace)*1.12:pace;
-      const returned=await play(stage,'regresa',ms=>{
-        route=dockRoute(stage,action.motion,measureDock);
-        if(route){
-          move(route.frames,ms);
-          return;
-        }
+      await play(stage,'regresa',ms=>{
         move([
           {transform:away,opacity:0},
           {transform:away,opacity:1,offset:.12,easing:'cubic-bezier(.24,.58,.38,1)'},
           {transform:resting,opacity:1}
         ],ms);
         report();
-      },returnPace);
-      if(route&&returned&&active()){
-        report();
-        await move([route.end,{...route.end,offset:.58},{...route.end,opacity:0}],420).finished.catch(()=>{});
-      }
+      },pace);
     }finally{
       if(deliveries.get(stage)===action){
         clearProduct();
@@ -196,5 +228,5 @@
       report();
     }
   }
-  globalThis.WicklowGestos={play,preload,stop,deliver};
+  globalThis.WicklowGestos={play,preload,stop,deliver,enchant};
 })();

@@ -299,6 +299,7 @@ const beerData = [
     "name": "Heineken 0.0",
     "src": "assets/images/beer/heineken-0-0.webp",
     "abv": "",
+    "alcoholFree": true,
     "variants": [
       [
         "355 ml",

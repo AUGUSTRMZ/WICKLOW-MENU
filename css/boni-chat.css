@@ -54,6 +54,25 @@
   position:absolute;top:15%;left:50%;width:9px;height:9px;border:1px solid #ffea9d;border-radius:50%;
   background:#eebc52;box-shadow:inset 0 0 0 1px #b57522;opacity:0;pointer-events:none;
 }
+.boni-magic-flight {
+  position:fixed;z-index:29;width:0;height:0;pointer-events:none;
+}
+.boni-magic-spark,.boni-magic-coin {
+  position:absolute;translate:-50% -50%;display:block;
+}
+.boni-magic-spark {
+  width:42px;height:42px;filter:drop-shadow(0 0 5px #fdbb47);
+}
+.boni-magic-spark::before,.boni-magic-spark::after {
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse,#fffbea 12%,#ffe18a 52%,#efab43);
+  clip-path:polygon(50% 0,59% 39%,100% 50%,59% 61%,50% 100%,41% 61%,0 50%,41% 39%);
+}
+.boni-magic-spark::after {inset:13px -7px 13px 32px;rotate:20deg;opacity:.9}
+.boni-magic-coin {
+  width:13px;height:13px;border:1px solid #fff0a5;border-radius:50%;
+  background:#edb950;box-shadow:inset 0 0 0 2px #b57522,0 0 9px #eac554aa;
+}
 #boniChat {
   color:#f5eddb; background:#112c20; border:1px solid #7d8558; padding:14px 16px;
   width:min(510px,100%); max-width:100%; max-height:100dvh; margin:auto 0 0 auto;
@@ -169,9 +188,8 @@ body:has(#boniChat[open]) {overflow:hidden}
 #boniTraveller .boni-point-pose,#boniTraveller[data-arrived][data-point-ready] .boni-travel-pose {opacity:0}
 #boniTraveller[data-arrived][data-point-ready] .boni-point-pose {opacity:1}
 #boniTraveller.boni-flip>img {transform:scaleX(-1)}
-#boniTraveller.boni-flip .boni-note-pose {scale:-1 1}
+#boniTraveller[data-noting]:not(.boni-flip) .boni-note-pose {scale:-1 1}
 #boniTraveller[data-noting] {width:min(clamp(76px,22vw,146px),30vh)}
-#boniTraveller[data-destination="caldero"] {z-index:18}
 #boniTraveller[data-noting]>img,#boniTraveller .boni-note-pose[hidden] {display:none}
 #boniTraveller .boni-note-pose {position:absolute;inset:0;height:100%}
 #boniTraveller.boni-offscreen {visibility:hidden}
@@ -240,6 +258,9 @@ body:has(#boniChat[open]) {overflow:hidden}
 #boniChat .boni-log .boni-product p {font-size:13px}
 #boniChat .boni-log .boni-followup .boni-text-action,#boniChat .boni-log .boni-quiz-feedback {color:#235738}
 #boniChat .boni-log .boni-followup .boni-text-action {padding:4px 0;min-height:36px}
+#boniChat .boni-log .boni-variant-options {display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+#boniChat .boni-log .boni-variant-options .boni-text-action {color:#235738;min-height:40px}
+#boniChat .boni-log .boni-variant-options .boni-text-action:disabled {opacity:.55}
 #boniChat .boni-log .boni-product-media .boni-gesture {width:clamp(42px,14vw,68px)}
 #boniChat .boni-log .boni-product-media>img {width:clamp(35px,11vw,50px)}
 #boniChat .boni-log .boni-product-copy {flex:1}

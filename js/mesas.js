@@ -15,11 +15,12 @@
   const key='wicklow.mesa.'+mesa+'.'+qr;
   let pending=null, ticket=null, busy=false, authorized=false, active=false, visitId=null, polling=false;
   let confirming=false;
+  let sentProducts=[];
   let notice='';
   let saved={};
   try {saved=JSON.parse(sessionStorage.getItem(key)||'{}')}catch{}
   function persist(){
-    try {sessionStorage.setItem(key,JSON.stringify({visitId,pending,ticket,lines:book.lines()}))}catch{}
+    try {sessionStorage.setItem(key,JSON.stringify({visitId,pending,ticket,sentProducts,lines:book.lines()}))}catch{}
   }
   function paint(){
     button.hidden=!authorized||(!pending&&(!active||!book.lines().length));
@@ -86,6 +87,10 @@
         pending=saved.pending||null;
         visitId=saved.visitId??session.id;
         ticket=saved.ticket||null;
+        if(saved.visitId===session.id){
+          sentProducts=Array.isArray(saved.sentProducts)?saved.sentProducts:(ticket?.items||[]).map(item=>item.id);
+          book.setSentProducts(sentProducts);
+        }
         if(saved.visitId===session.id || pending){
           const previous=saved.lines||[];
           const draft=pending&&!pending.detached?withoutPending(previous):previous;
@@ -97,6 +102,8 @@
         const previousVisit=visitId;
         visitId=session.id;
         ticket=null;
+        sentProducts=[];
+        book.setSentProducts(sentProducts,{newVisit:true});
         confirming=false;
         notice='';
         if(previousVisit)book.clear();
@@ -150,6 +157,10 @@
     state.textContent='Enviando comanda…';
     try{
       ticket=await request('comanda',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pending)});
+      if(ticket.visitId===visitId){
+        sentProducts=[...new Set([...sentProducts,...ticket.items.map(item=>item.id)])];
+        book.setSentProducts(sentProducts);
+      }
       pending=null;
       showTicket();
       WicklowGestos.play(gesture,'brinda');

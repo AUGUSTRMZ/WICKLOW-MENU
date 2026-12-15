@@ -24,7 +24,6 @@
     current = null;
     delete traveller.dataset.arrived;
     delete traveller.dataset.noting;
-    delete traveller.dataset.destination;
     traveller.hidden = true;
     WicklowGestos.stop(note);
     note.hidden = true;
@@ -106,8 +105,8 @@
     traveller.classList.toggle('boni-offscreen',!point.visible);
   }
   function followViewport() {
-    if (!current||animation||traveller.hidden||traveller.dataset.destination)return;
-    position(destination(current.target));
+    if (!current||animation||traveller.hidden)return;
+    position(destination(traveller.hasAttribute('data-noting') ? current.product||current.target : current.target));
   }
 
   function track(target,anchor) {
@@ -115,26 +114,22 @@
     current={target,anchor,product};
   }
 
-  function deliver(group,deposit) {
+  function deliver(deposit) {
     const token=revision;
     animation?.cancel();
     animation=null;
     traveller.dataset.noting='';
     traveller.hidden=false;
     note.hidden=false;
-    if(!destination(current.target).visible){
+    const contact=current.product||current.target;
+    if(!destination(contact).visible){
       current.anchor.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
     }
     followViewport();
-    return WicklowGestos.deliver(note,group,deposit,current.product,()=>{
-      traveller.dataset.destination='caldero';
-      traveller.classList.remove('boni-offscreen');
-      return cauldron.getBoundingClientRect();
-    }).finally(()=>{
+    return WicklowGestos.enchant(note,contact,current.product,cauldron,deposit).finally(()=>{
       if(token!==revision)return;
       traveller.hidden=true;
       note.hidden=true;
-      delete traveller.dataset.destination;
       if(guide.hidden)clear();
     });
   }
@@ -147,7 +142,7 @@
     }
     track(target,anchor);
     WicklowGestos.preload();
-    deliver(item.group,deposit);
+    deliver(deposit);
   }
 
   async function show(item,{add,alreadyAdded,returnToBoni,unavailable}) {
@@ -173,7 +168,7 @@
       const deposit=add();
       action.textContent='Anotado';
       action.disabled=true;
-      deliver(item.group,deposit);
+      deliver(deposit);
       back.focus({preventScroll:true});
     };
     back.onclick=()=>{clear();returnToBoni()};
