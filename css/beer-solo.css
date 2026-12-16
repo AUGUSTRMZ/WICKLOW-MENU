@@ -249,3 +249,30 @@ html:has(#whiskyGallery:not([hidden])),body:has(#whiskyGallery:not([hidden])){ba
  #whiskyGallery>.boni-dish-note{top:auto;bottom:auto;position:relative;left:auto;transform:none;margin:6px auto 0}
  #whiskyGallery{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 }
+
+#whiskyGallery .brew-orbit[data-id="balvenie-12"]{--fit:1.0199203}
+#whiskyGallery .brew-orbit[data-id="balvenie-14"]{--fit:1.0226365}
+#whiskyGallery .brew-orbit[data-id="glenfiddich-18"]{--fit:1.0085358}
+#whiskyGallery .brew-orbit[data-id="glenlivet-18"]{--fit:1.0172185}
+#whiskyGallery .brew-orbit[data-id="macallan-gold"]{--fit:1.0145310}
+#whiskyGallery .brew-orbit[data-id="macallan-18"]{--fit:1.0111916}
+#whiskyGallery .brew-orbit[data-id="cardhu-12"]{--fit:1.0185676}
+#whiskyGallery .brew-orbit[data-id="aberfeldy-12"]{--fit:1.0111916}
+#whiskyGallery .brew-orbit[data-id="dalwhinnie-15"]{--fit:1.0091984}
+#whiskyGallery .brew-orbit[data-id="glenmorangie-quinta-ruban-14"]{--fit:1.0233178}
+#whiskyGallery .brew-orbit[data-id="oban-14"]{--fit:1.0172185}
+#whiskyGallery .brew-orbit[data-id="ballantines-finest"]{--fit:1.0253672}
+#whiskyGallery .brew-orbit[data-id="buchanans-12"]{--fit:1.0152016}
+#whiskyGallery .brew-orbit[data-id="buchanans-18"]{--fit:1.0301811}
+#whiskyGallery .brew-orbit[data-id="buchanans-master"]{--fit:1.0145310}
+#whiskyGallery .brew-orbit[data-id="chivas-12"]{--fit:1.0145310}
+#whiskyGallery .brew-orbit[data-id="chivas-18"]{--fit:1.0131926}
+#whiskyGallery .brew-orbit[data-id="dewars-12"]{--fit:1.0078740}
+#whiskyGallery .brew-orbit[data-id="jw-black-label"]{--fit:1.0138614}
+#whiskyGallery .brew-orbit[data-id="jw-blue-label"]{--fit:1.0267380}
+#whiskyGallery .brew-orbit[data-id="jw-gold-label"]{--fit:1.0138614}
+#whiskyGallery .brew-orbit[data-id="jw-green-label"]{--fit:1.0165453}
+#whiskyGallery .brew-orbit[data-id="jw-red-label"]{--fit:1.0165453}
+#whiskyGallery .brew-orbit[data-id="monkey-shoulder"]{--fit:1.0172185}
+#whiskyGallery .brew-orbit[data-id="old-parr-12"]{--fit:1.0172185}
+#whiskyGallery .brew-orbit[data-id="old-parr-18"]{--fit:1.0192435}

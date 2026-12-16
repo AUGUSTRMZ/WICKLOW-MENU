@@ -44,7 +44,17 @@ const whiskyNotes = {
   "cardamomo": "Cardamomo",
   "rosa": "Rosa",
   "nuez-moscada": "Nuez moscada",
-  "trigo": "Trigo"
+  "trigo": "Trigo",
+  "datil": "Dátil",
+  "higo": "Higo",
+  "manzana-horneada": "Manzana horneada",
+  "arandano-rojo": "Arándano rojo",
+  "ciruela": "Ciruela",
+  "mandarina": "Mandarina",
+  "manzana-roja": "Manzana roja",
+  "durazno": "Durazno",
+  "pasto-fresco": "Pasto fresco",
+  "chocolate-con-leche": "Chocolate con leche"
 };
 const wData = [
   {
@@ -629,6 +639,346 @@ const wData = [
     ],
     "family": "american",
     "origin": "Bélgica"
+  },
+  {
+    "id": "balvenie-12",
+    "name": "Balvenie 12",
+    "price": 370,
+    "type": "Single Malt · Speyside",
+    "family": "speyside",
+    "bits": [
+      "miel",
+      "vainilla",
+      "canela",
+      "almendra",
+      "roble-tostado"
+    ]
+  },
+  {
+    "id": "balvenie-14",
+    "name": "Balvenie 14",
+    "price": 560,
+    "type": "Single Malt · Speyside",
+    "family": "speyside",
+    "bits": [
+      "caramelo",
+      "pina",
+      "platano",
+      "vainilla"
+    ]
+  },
+  {
+    "id": "glenfiddich-18",
+    "name": "Glenfiddich 18",
+    "price": 580,
+    "type": "Single Malt · Speyside",
+    "family": "speyside",
+    "bits": [
+      "manzana-horneada",
+      "datil",
+      "roble-tostado",
+      "naranja"
+    ]
+  },
+  {
+    "id": "glenlivet-18",
+    "name": "Glenlivet 18",
+    "price": 794,
+    "type": "Single Malt · Speyside",
+    "family": "speyside",
+    "bits": [
+      "arandano-rojo",
+      "ciruela",
+      "naranja",
+      "canela"
+    ]
+  },
+  {
+    "id": "macallan-gold",
+    "name": "Macallan Gold",
+    "price": 759,
+    "type": "Single Malt · Speyside",
+    "family": "speyside",
+    "bits": [
+      "limon",
+      "naranja",
+      "chocolate-amargo",
+      "vainilla"
+    ]
+  },
+  {
+    "id": "macallan-18",
+    "name": "Macallan 18",
+    "price": 2075,
+    "type": "Single Malt · Speyside",
+    "family": "speyside",
+    "bits": [
+      "datil",
+      "jengibre",
+      "chocolate-amargo",
+      "canela",
+      "pasa"
+    ]
+  },
+  {
+    "id": "cardhu-12",
+    "name": "Cardhu 12",
+    "price": 350,
+    "type": "Single Malt · Speyside",
+    "family": "speyside",
+    "bits": [
+      "pera",
+      "miel",
+      "brezo",
+      "avellana"
+    ]
+  },
+  {
+    "id": "aberfeldy-12",
+    "name": "Aberfeldy 12",
+    "price": 450,
+    "type": "Single Malt · Highlands",
+    "family": "speyside",
+    "bits": [
+      "miel",
+      "caramelo",
+      "naranja",
+      "almendra"
+    ]
+  },
+  {
+    "id": "dalwhinnie-15",
+    "name": "Dalwhinnie 15",
+    "price": 380,
+    "type": "Single Malt · Highlands",
+    "family": "speyside",
+    "bits": [
+      "brezo",
+      "miel",
+      "vainilla",
+      "almendra"
+    ]
+  },
+  {
+    "id": "glenmorangie-quinta-ruban-14",
+    "name": "Glenmorangie Quinta Ruban 14",
+    "price": 347,
+    "type": "Single Malt · Highlands",
+    "family": "speyside",
+    "bits": [
+      "mandarina",
+      "chocolate-amargo",
+      "menta",
+      "nuez"
+    ]
+  },
+  {
+    "id": "oban-14",
+    "name": "Oban 14",
+    "price": 450,
+    "type": "Single Malt · Highlands",
+    "family": "speyside",
+    "bits": [
+      "higo",
+      "naranja",
+      "sal-marina",
+      "turba"
+    ]
+  },
+  {
+    "id": "ballantines-finest",
+    "name": "Ballantine’s Finest",
+    "price": 80,
+    "type": "Blended Scotch",
+    "family": "blends",
+    "bits": [
+      "chocolate-con-leche",
+      "manzana-roja",
+      "vainilla",
+      "miel"
+    ]
+  },
+  {
+    "id": "buchanans-12",
+    "name": "Buchanan’s 12",
+    "price": 170,
+    "type": "Blended Scotch",
+    "family": "blends",
+    "bits": [
+      "naranja",
+      "chocolate-con-leche",
+      "miel",
+      "turba"
+    ]
+  },
+  {
+    "id": "buchanans-18",
+    "name": "Buchanan’s 18",
+    "price": 385,
+    "type": "Blended Scotch",
+    "family": "blends",
+    "bits": [
+      "ciruela",
+      "pasa",
+      "naranja",
+      "roble-tostado"
+    ]
+  },
+  {
+    "id": "buchanans-master",
+    "name": "Buchanan’s Master",
+    "price": 214,
+    "type": "Blended Scotch",
+    "family": "blends",
+    "bits": [
+      "tomillo",
+      "naranja",
+      "pimienta-negra",
+      "miel"
+    ]
+  },
+  {
+    "id": "chivas-12",
+    "name": "Chivas 12",
+    "price": 175,
+    "type": "Blended Scotch",
+    "family": "blends",
+    "bits": [
+      "manzana-roja",
+      "miel",
+      "vainilla",
+      "avellana"
+    ]
+  },
+  {
+    "id": "chivas-18",
+    "name": "Chivas 18",
+    "price": 650,
+    "type": "Blended Scotch",
+    "family": "blends",
+    "bits": [
+      "chocolate-amargo",
+      "naranja",
+      "pasa",
+      "caramelo"
+    ]
+  },
+  {
+    "id": "dewars-12",
+    "name": "Dewar’s 12",
+    "price": 155,
+    "type": "Blended Scotch",
+    "family": "blends",
+    "bits": [
+      "durazno",
+      "miel",
+      "manzana-roja",
+      "roble-tostado"
+    ]
+  },
+  {
+    "id": "jw-black-label",
+    "name": "Johnnie Walker Black Label",
+    "price": 190,
+    "type": "Blended Scotch",
+    "family": "blends",
+    "bits": [
+      "vainilla",
+      "naranja",
+      "pasa",
+      "turba"
+    ]
+  },
+  {
+    "id": "jw-blue-label",
+    "name": "Johnnie Walker Blue Label",
+    "price": 1100,
+    "type": "Blended Scotch",
+    "family": "blends",
+    "bits": [
+      "avellana",
+      "miel",
+      "chocolate-amargo",
+      "turba"
+    ]
+  },
+  {
+    "id": "jw-gold-label",
+    "name": "Johnnie Walker Gold Label",
+    "price": 288,
+    "type": "Blended Scotch",
+    "family": "blends",
+    "bits": [
+      "miel",
+      "vainilla",
+      "durazno",
+      "roble-tostado"
+    ]
+  },
+  {
+    "id": "jw-green-label",
+    "name": "Johnnie Walker Green Label",
+    "price": 380,
+    "type": "Blended Malt Scotch",
+    "family": "blends",
+    "bits": [
+      "pasto-fresco",
+      "pimienta-negra",
+      "roble-tostado",
+      "turba"
+    ]
+  },
+  {
+    "id": "jw-red-label",
+    "name": "Johnnie Walker Red Label",
+    "price": 95,
+    "type": "Blended Scotch",
+    "family": "blends",
+    "bits": [
+      "canela",
+      "pimienta-negra",
+      "manzana-verde",
+      "turba"
+    ]
+  },
+  {
+    "id": "monkey-shoulder",
+    "name": "Monkey Shoulder",
+    "price": 180,
+    "type": "Blended Malt Scotch",
+    "family": "blends",
+    "bits": [
+      "naranja",
+      "vainilla",
+      "miel",
+      "canela"
+    ]
+  },
+  {
+    "id": "old-parr-12",
+    "name": "Old Parr 12",
+    "price": 130,
+    "type": "Blended Scotch",
+    "family": "blends",
+    "bits": [
+      "pera",
+      "miel",
+      "pasa",
+      "roble-tostado"
+    ]
+  },
+  {
+    "id": "old-parr-18",
+    "name": "Old Parr 18",
+    "price": 308,
+    "type": "Blended Scotch",
+    "family": "blends",
+    "bits": [
+      "manzana-roja",
+      "vainilla",
+      "caramelo",
+      "roble-tostado"
+    ]
   }
 ].map(row=>{
   const aromas=row.bits.map(id=>({name:whiskyNotes[id],src:'assets/images/whisky/ingredients/'+id+'.webp'}));

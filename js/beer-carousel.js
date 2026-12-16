@@ -105,7 +105,7 @@ function beerBuild(){
     page.className='brew-page';
     page.hidden=true;
     page.innerHTML='<article class="beer-card"><div class="beer-card-visual"><div class="brew-orbit"></div></div><div class="beer-info"><div class="eyebrow">Cheve</div><h3></h3><div class="beer-card-meta"></div><div class="brew-notes"></div><div class="portion-choices"></div></div></article>';
-    if(isWhisky)page.querySelector('.eyebrow').textContent=d.family==='american'?'American / World':d.family==='islay'?'Scotch Whisky':'Irish Whiskey';
+    if(isWhisky)page.querySelector('.eyebrow').textContent=d.family==='american'?'American / World':d.family==='whisky'?'Irish Whiskey':'Scotch Whisky';
     const orbit=page.querySelector('.brew-orbit');
     if(isWhisky)orbit.dataset.id=d.id;
     const bottle=new Image(); bottle.className='brew-bottle'; bottle.draggable=false; bottle.fetchPriority=index===beerIndex?'high':'auto';
