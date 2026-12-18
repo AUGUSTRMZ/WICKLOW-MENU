@@ -5,7 +5,7 @@
   "outputDirectory": "dist-vercel",
   "functions": {
     "api/boni.mjs": {
-      "includeFiles": "js/{data/{food,beer,whisky},boni-carta}.js"
+      "includeFiles": "js/{data/{food,beer,whisky},boni-carta,boni-prompt}.js"
     }
   },
   "rewrites": [

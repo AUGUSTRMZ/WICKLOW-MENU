@@ -59,17 +59,20 @@ Para publicar solo la carta, conserva sus rutas, estilos, scripts y recursos. Pa
 
 ## Configurar el chat de Bonifacio
 
-Con `npm ci` y `npm start`, el chat recomienda productos de la carta sin descargar un modelo. La carta filtra las opciones con el presupuesto, la categoría, las preferencias y los productos de la libreta. El modelo, si está configurado, solo elige una de esas opciones. Recibe las opciones y los nombres de productos relevantes del pedido. El texto libre, la mesa, el token del QR y las claves de personal quedan en Wicklow.
+Con `npm ci` y `npm start`, el chat recomienda productos de la carta sin descargar un modelo. La carta filtra las opciones con el presupuesto, la categoría, las preferencias y los productos de la libreta. Cuando se configura un modelo, Bonifacio también puede interpretar mensajes, proponer pedidos y responder preguntas. El proveedor recibe el mensaje, contexto de conversación y catálogo. La validación del servidor conserva los identificadores de productos y el control de la comanda. El número de mesa, los tokens QR y las claves del personal no forman parte del prompt.
 
 Variables del proceso de Node.js:
 
 | Variable | Valor |
 | --- | --- |
-| `BONI_PROVIDER` | `carta` por defecto, `ollama` para una instancia propia o `openai-compatible` para una API de Chat Completions que admita salida JSON. |
+| `BONI_PROVIDER` | `carta` por defecto, `anthropic` para Claude, `ollama` para una instancia propia u `openai-compatible` para una API de Chat Completions que admita salida JSON. |
 | `BONI_MODEL` | Nombre exacto del modelo instalado o del modelo publicado por el proveedor. |
 | `BONI_API_URL` | URL completa del endpoint. Ollama usa `http://127.0.0.1:11434/api/chat` por defecto. Para una API compatible indica la ruta completa de Chat Completions. |
 | `BONI_API_KEY` | Clave opcional del proveedor. Configúrala solo en el servidor y usa una URL HTTPS cuando haya clave. |
 | `BONI_TIMEOUT_MS` | Tiempo que espera el chat de 500 a 3000 ms. El valor por defecto es 2500 ms. Si vence o el modelo falla, se usa la primera opción de la carta. |
+| `BONI_CHAT_TIMEOUT_MS` | Tiempo máximo para la conversación completa. Usa 9000 ms para la configuración de Claude de prueba. |
+
+En local, `server.cjs` carga el archivo `.env` de esta misma carpeta antes de crear el proveedor.
 
 Para probar con Ollama, elige un modelo que aparezca en `ollama list`. En PowerShell, configura el proceso y arranca el menú:
 
@@ -84,7 +87,7 @@ Abre **Habla con Boni** y pide una recomendación con varias opciones posibles. 
 ## V34 en Vercel
 
 1. Usa como **Root Directory** la carpeta donde está este package.json. En el repositorio original es `wicklow-menu-v34`. En un repositorio exclusivo con los archivos en la raíz es `./`. Su `vercel.json` ejecuta `npm run build` y publica la carta y el panel desde `dist-vercel`.
-2. Para activar la IA, configura `BONI_PROVIDER=openai-compatible`, `BONI_API_URL`, `BONI_MODEL` y la clave `BONI_API_KEY` en las variables del proyecto. Con [Vercel AI Gateway](https://vercel.com/docs/ai-gateway/sdks-and-apis), la URL de Chat Completions es `https://ai-gateway.vercel.sh/v1/chat/completions`. Elige un modelo con salida JSON. Con `BONI_PROVIDER=carta`, el chat sigue disponible sin credenciales de IA.
+2. Para activar Claude, configura `BONI_PROVIDER=anthropic`, `BONI_MODEL=claude-haiku-5-5`, `BONI_CHAT_TIMEOUT_MS=9000` y `BONI_API_KEY` en las variables de entorno del proyecto, en el entorno correspondiente al despliegue. No subas el archivo `.env` a GitHub. Otros proveedores siguen disponibles. Con `BONI_PROVIDER=carta` el chat usa las recomendaciones de la carta.
 3. Para QR y comandas, ejecuta `npm start` en un servidor Node con HTTPS y conserva `WICKLOW_DATA` en almacenamiento persistente. Configura allí `WICKLOW_PUBLIC_URL` con el dominio del menú V34 y `WICKLOW_BACKEND_URL` con el origen HTTPS que recibe las peticiones del proxy. En Vercel, pon ese mismo origen del backend en `WICKLOW_MESAS_URL`. La función reenvía las operaciones de mesa a ese servidor y conserva la validación del QR y la clave del personal. Reutiliza la carpeta de datos si necesitas conservar la firma de los QR existentes.
 
 En local, puedes probar ambas funciones con Vercel CLI. Con el backend Node en el puerto 18093, configura en ese proceso `WICKLOW_PUBLIC_URL=http://127.0.0.1:8312` para generar los QR de prueba. En la terminal de Vercel, configura `WICKLOW_MESAS_URL=http://127.0.0.1:18093` y las variables de Bonifacio. Ejecuta `npm run build` y `npx vercel dev --local --listen 127.0.0.1:8312`. Para escanear desde un celular en la misma red, usa la IP Wi-Fi de la computadora en `WICKLOW_PUBLIC_URL` y haz que Vercel CLI escuche en `0.0.0.0:8312`.

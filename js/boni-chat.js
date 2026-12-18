@@ -34,6 +34,8 @@
   let pendingReview=null;
   let offeredMeal=[];
   let batchAdded=false;
+  const historial=[];
+  const esperando='Déjame revisar la carta.';
   const intentQuery=new Map(Object.entries({
     recomendar:'Qué me recomiendas', entrada:'Una entrada', plato:'Algo para cenar',
     bebida:'Una bebida', cerveza:'Una cerveza', whisky:'Un whisky', postre:'Un postre',
@@ -319,6 +321,10 @@
       body.append(marker);
     }
     body.append(node('p',text));
+    if(text!==esperando){
+      historial.push({rol:options.user?'cliente':'boni',texto:text});
+      if(historial.length>20)historial.shift();
+    }
     if(options.notice){
       const notice=node('p',options.notice);
       notice.className='boni-notice';
@@ -402,16 +408,22 @@
         const name=presentationKey(variant.name);
         return selection===name||selection===name.slice(unresolved.family.length+1);
       });
-      if(item)resolveOrder(item);
-      else if(/^(?:cancela|cancelar|olvidalo)$/.test(reply)){
+      if(item){resolveOrder(item);return}
+      if(/^(?:cancela|cancelar|olvidalo)$/.test(reply)){
         clearPendingOrder();
         say('Cancelé la anotación pendiente.');
-      }else{
+        return;
+      }
+      // Con IA, otra frase (una pregunta, «la más ligera», otro pedido) sigue la conversación.
+      if(!(assistant&&globalThis.BoniIA&&await conversar(text))){
         const options=unresolved.options.map(i=>unresolved.family ? i.name : i.size);
         say('Para seguir, elige '+options.join(' o ')+'. También puedes escribir «cancela».');
       }
       return;
     }
+    // Con un modelo de lenguaje disponible, Boni conversa con él; la carta queda de respaldo.
+    const offerOpen=offeredControl||offeredMeal.length||batchAdded;
+    if(assistant&&!(requested?.reference&&offerOpen)&&await conversar(text))return;
     const useModel=assistant&&location.protocol!=='file:';
     const needsOrderModel=useModel&&looksLikeOrder(text)&&(!requested||requested.interpret);
     if(requested&&!needsOrderModel){
@@ -550,6 +562,69 @@
         dialog.removeAttribute('aria-busy');
       }
     }
+  }
+  function familia(items){
+    const names=[...new Set(items.map(item=>item.name))];
+    if(names.length<2)return undefined;
+    const words=names.map(name=>name.split(' '));
+    const common=[];
+    for(let i=0;words.every(w=>w[i]&&w[i]===words[0][i]);i++)common.push(words[0][i]);
+    return common.join(' ')||'opción';
+  }
+  async function conversar(text){
+    if(!globalThis.BoniIA||!globalThis.BoniPrompt)return false;
+    const currentVisit=visitRevision;
+    const send=form.querySelector('button');
+    pending=true;
+    dialog.setAttribute('aria-busy','true');
+    send.disabled=true;
+    const waiting=say(esperando);
+    let r=null;
+    try{
+      r=await BoniIA.preguntar({
+        mensaje:text,historial:historial.slice(0,-1),
+        pedido:[...order].map(([id,cantidad])=>({id,cantidad})),ficha:state.focus||null,
+        pendiente:pendingOrder ? pendingOrder.lines.map(({qty,options})=>qty+' × '+(options.length===1 ? label(options[0]) : options.map(o=>o.id).join(' o ')))
+          : pendingReview ? pendingReview.lines.map(({qty,item})=>qty+' × '+item.id) : []
+      });
+    }finally{
+      waiting.closest('article')?.remove();
+      pending=false;
+      send.disabled=false;
+      dialog.removeAttribute('aria-busy');
+    }
+    if(!r||currentVisit!==visitRevision)return false;
+    if(r.accion==='pedido'){
+      clearPendingOrder();
+      clearPendingReview();
+      offeredControl=null;
+      offeredMeal=[];
+      batchAdded=false;
+      if(r.respuesta)say(r.respuesta,[],{source:r.fuente});
+      continueOrder(r.lineas.map(({cantidad,ids})=>{
+        const options=ids.map(id=>byId.get(id));
+        return {qty:cantidad,options,family:familia(options)};
+      }),true);
+      return true;
+    }
+    if(r.accion==='recomendar'){
+      const items=r.productos.map(id=>byId.get(id));
+      offeredMeal=[];
+      batchAdded=false;
+      const notice=items.map(alcoholNotice).find(Boolean);
+      if(items.length===1){
+        const suggestion=say(r.respuesta,items,{alternative:true,source:r.fuente,notice});
+        const control=suggestion.querySelector('[data-boni-accept]');
+        offeredControl=control ? {id:items[0].id,control,card:control.closest('.boni-product')} : null;
+      }else{
+        offeredControl=null;
+        say(r.respuesta,items,{source:r.fuente,notice});
+      }
+      state.recent=[...state.recent,...r.productos].slice(-6);
+      return true;
+    }
+    say(r.respuesta,[],{source:r.fuente});
+    return true;
   }
   for(const control of dialog.querySelectorAll('[data-mode]')){
     control.onclick=()=>{

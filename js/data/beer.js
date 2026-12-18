@@ -1,6 +1,7 @@
 const beerData = [
   {
     "name": "XX Lager",
+    "claves": ["XX", "Equis", "lager"],
     "src": "assets/images/beer/xx-lager.webp",
     "abv": "4.3%",
     "variants": [
@@ -30,6 +31,7 @@ const beerData = [
   },
   {
     "name": "XX Ámbar",
+    "claves": ["XX", "Equis", "ambar"],
     "src": "assets/images/beer/xx-ambar.webp",
     "abv": "",
     "variants": [
@@ -59,6 +61,7 @@ const beerData = [
   },
   {
     "name": "Tecate Light",
+    "claves": ["Tecate"],
     "src": "assets/images/beer/tecate-light.webp",
     "abv": "3.9%",
     "variants": [
@@ -247,6 +250,7 @@ const beerData = [
   },
   {
     "name": "Tecate Roja",
+    "claves": ["Tecate", "roja"],
     "src": "assets/images/beer/tecate-roja.webp",
     "abv": "4.5%",
     "variants": [
@@ -373,6 +377,7 @@ const beerData = [
   },
   {
     "name": "Carolus Imperial Blonde",
+    "claves": ["Carolus"],
     "src": "assets/images/beer/carolus-imperial-blonde.webp",
     "abv": "10.0%",
     "variants": [
@@ -398,6 +403,7 @@ const beerData = [
   },
   {
     "name": "Carolus Imperial Dark",
+    "claves": ["Carolus"],
     "src": "assets/images/beer/carolus-imperial-dark.webp",
     "abv": "10.0%",
     "variants": [
@@ -454,6 +460,7 @@ const beerData = [
   },
   {
     "name": "Paulaner Weissbier",
+    "claves": ["Paulaner"],
     "src": "assets/images/beer/paulaner-weissbier.webp",
     "abv": "5.5%",
     "variants": [
@@ -479,6 +486,7 @@ const beerData = [
   },
   {
     "name": "Paulaner Dunkel",
+    "claves": ["Paulaner"],
     "src": "assets/images/beer/paulaner-dunkel.webp",
     "abv": "5.5%",
     "variants": [

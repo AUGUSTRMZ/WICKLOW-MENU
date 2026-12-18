@@ -3,6 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 const {Readable} = require('node:stream');
+// Lee .env (claves y ajustes) antes de cargar el modelo. Vercel usa sus propias variables de entorno.
+try { process.loadEnvFile(path.join(__dirname, '.env')); } catch (error) { if (error.code !== 'ENOENT') throw error; }
 const {byId} = require('./carta-servidor.cjs');
 const boni = require('./boni-api.cjs');
 

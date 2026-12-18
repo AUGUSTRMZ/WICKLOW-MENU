@@ -106,3 +106,20 @@ test('Las expresiones de servicio conservan cantidades y separan consultas de pe
     'Heineken 0.0','Wicklow Chili Nachos'
   ]);
 });
+
+test('«Quiero dos ...» con un solo producto o familia se anota sin modelo', () => {
+  const names = text => JSON.parse(JSON.stringify(orderRequest(text).lines.map(({qty, options}) => [qty, [...new Set(options.map(item => item.name))]])));
+  assert.deepEqual(names('Quiero dos hamburguesas con tocino'), [[2, ['Hamburguesa envuelta en tocino']]]);
+  assert.deepEqual(names('Quiero dos cervezas xx'), [[2, ['XX Lager', 'XX Ámbar']]]);
+  assert.deepEqual(names('Quiero tres Guinness'), [[3, ['Guinness']]]);
+  assert.equal(orderRequest('Quiero una cerveza'), null);
+  assert.equal(orderRequest('Quiero algo rico'), null);
+});
+
+test('Las «claves» del menú reconocen nombres coloquiales y plurales', () => {
+  const names = text => JSON.parse(JSON.stringify(orderRequest(text).lines.map(({qty, family, options}) => [qty, family || '', [...new Set(options.map(item => item.name))]])));
+  assert.deepEqual(names('Quiero dos equis'), [[2, 'XX', ['XX Lager', 'XX Ámbar']]]);
+  assert.deepEqual(names('Anótame dos hamburguesas envueltas en tocino'), [[2, '', ['Hamburguesa envuelta en tocino']]]);
+  assert.deepEqual(names('Anota dos alitas y una XX Lager de litro'), [[2, '', ['Wicklow Little Wings']], [1, '', ['XX Lager']]]);
+  assert.deepEqual(names('Quiero dos pizzas Wicklow'), [[2, '', ['Pizza Wicklow']]]);
+});

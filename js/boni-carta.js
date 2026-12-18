@@ -3,14 +3,37 @@
   const key = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   const items = [];
   const variantsByRow = new WeakMap();
+  // Palabras clave del menú: cada producto puede traer "claves" en js/data/*.js.
+  // Una clave que comparten varios productos (p. ej. "xx") hace que Boni pregunte cuál.
+  const keywordItems = new Map();
+  const connectors = new Set(['de','del','en','con','a','al','la','el','los','las','y','sin']);
+  const plural = word => connectors.has(word) || /s$/.test(word) ? word : /[aeiou]$/.test(word) ? word+'s' : word+'es';
+  function addKeywords(row, presentations) {
+    for (const word of [row.name, ...(row.claves || [])]) {
+      const base = key(word);
+      if (!base) continue;
+      // Plural hasta el primer conector: «hamburguesa envuelta en tocino» → «hamburguesas envueltas en tocino».
+      const words = base.split(' '), cut = words.findIndex(word => connectors.has(word));
+      const pluralForm = words.map((word, index) => cut === -1 || index < cut ? plural(word) : word).join(' ');
+      for (const form of new Set([base, pluralForm])) {
+        for (const query of new Set([form, form.replace(/^(hamburguesa|pizza)s(?=\s|$)/,'$1')])) {
+          const entry = keywordItems.get(query) || {label: row.claves?.[0] || row.name, items: []};
+          entry.items.push(...presentations);
+          keywordItems.set(query, entry);
+        }
+      }
+    }
+  }
   function add(row, group, variants) {
     const presentations = variants.map(([size, price], variant) => ({
       id: key(row.name).replaceAll(' ', '-') + '-' + variant, name: row.name, group, size, price,
       description:row.desc || row.notes || '',image:row.plate||row.src||'',
-      alcoholFree:row.alcoholFree===true||group==='Sin alcohol'
+      alcoholFree:row.alcoholFree===true||group==='Sin alcohol',
+      claves:row.claves||[]
     }));
     variantsByRow.set(row,presentations);
     items.push(...presentations);
+    addKeywords(row,presentations);
   }
   allFood.forEach(row => add(row, row.cat, row.options?.map(o => [o.label, o.price]) || [['', Number(row.price.replace(/\D/g,''))]]));
   beerData.forEach(row => add(row, 'Cervezas', row.variants));
@@ -42,6 +65,7 @@
   const presentationKey = text => key(text)
     .replace(/\b(\d+)\s*(?:mililitros?|ml)\b/g,'$1 ml')
     .replace(/\b(?:un|1)\s*(?:litros?|l)\b/g,'1 l')
+    .replace(/\bde litros?\b/g,'de 1 l')
     .replace(/\b(\d+)\s*(?:gramos?|g)\b/g,'$1 g');
   const orderKey = text => presentationKey(text).replace(/\b(\d+)(?=[a-z])/g,'$1 ');
   function orderedName(query){
@@ -54,6 +78,10 @@
     for(const [name,official] of [...references]){
       const plural=name.replace(/^(hamburguesa|pizza)(?=\s|$)/,'$1s');
       if(plural!==name)references.set(plural,official);
+    }
+    for(const [word,{items:found}] of keywordItems){
+      const names=new Set(found.map(item=>item.name));
+      if(names.size===1)references.set(word,[...names][0]);
     }
     for(const [alias,id] of orderAliases){
       const item=byId.get(id);
@@ -143,7 +171,8 @@
     if(/(?:^|[,;]|\by\b)\s*\d+[,.]\d+\s/.test(request))return {error:'Indica cantidades enteras por producto.'};
     const segments=orderSegments(request);
     const explicit=Boolean(command||service||suffix.test(message)||segments.some(segment=>segment.delegated));
-    if(!explicit&&segments.length<2)return null;
+    // «Quiero dos XX» también es pedido si nombra un producto o una familia de la carta.
+    const single=!explicit&&segments.length<2;
     const lines=[];
     for(const segment of segments){
       let query=segment.query.replace(/^(?:dame|danos|ponme|echame|anotame|agregame|quiero|queremos|tambien)\s+/,'');
@@ -163,8 +192,11 @@
         return query===name || (size&&(query===name+' '+size||query===name+' de '+size));
       });
       const alias=byId.get(orderAliases.get(query))||defaultBeer(query,preferences);
-      const family=orderFamilies.get(query);
-      const options=alias ? [alias] : family ? items.filter(item=>item.name.startsWith(family+' ')) : matches;
+      const keyword=!alias&&!matches.length ? keywordItems.get(query) : null;
+      const keywordNames=new Set(keyword?.items.map(item=>item.name));
+      const family=orderFamilies.get(query)||(keywordNames.size>1 ? keyword.label : undefined);
+      const options=alias ? [alias] : orderFamilies.has(query) ? items.filter(item=>item.name.startsWith(family+' ')) : keyword ? keyword.items : matches;
+      if(single&&(!numeric&&!quantities.has(first)||!options.length||defaultBeer(query,preferences)))return null;
       const eligible=segment.delegated ? options.filter(item=>(!preferences.soft||!isDrink(item)||item.alcoholFree)
         && (preferences.max==null||item.price<=preferences.max)) : options;
       if(!options.length){

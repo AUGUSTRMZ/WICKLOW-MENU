@@ -55,6 +55,7 @@ const allFood = [
   },
   {
     "name": "Hamburguesa envuelta en tocino",
+    "claves": ["hamburguesa con tocino", "hamburguesa envuelta", "burger con tocino"],
     "cat": "Comida",
     "desc": "280 g de carne envuelta en tocino, pan artesanal y papas a la francesa.",
     "price": "$220",
@@ -190,6 +191,7 @@ const allFood = [
   },
   {
     "name": "Fish & Chips",
+    "claves": ["fish and chips", "pescado con papas"],
     "cat": "Comida",
     "desc": "270 g de crocantes tiras de pescado a base de cerveza, papas belgas y mushy peas.",
     "price": "$195",
@@ -211,6 +213,7 @@ const allFood = [
   },
   {
     "name": "Wicklow Little Wings",
+    "claves": ["alitas"],
     "cat": "Comida",
     "desc": "Con salsa a elegir, tártara y crudités de apio y zanahoria.",
     "price": "$250",
